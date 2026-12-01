@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>山海觀察隊</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: a field-survey table. Top bar = turn status; left = the table (habitat piles + 3 public creatures); right = observer score sheets + survey log. Stacks on phones. */
+:root{
+  --bg:#e6edef; --paper:#f9fbfb; --paper2:#eef3f4; --ink:#16252c; --muted:#56676f; --line:#c6d2d6;
+  --accent:#c98d12; --accent-ink:#1d1405; --good:#2b7d50; --bad:#b8443a;
+  --hC:#2e6aa3; --hF:#3b7a38; --hM:#66649a; --hS:#17807f;
+  --card-back:#24414c; --card-back2:#2f5361;
+  --shadow:0 1px 2px rgba(22,37,44,.08),0 6px 18px rgba(22,37,44,.08);
+  --f-display:"LXGW WenKai TC","Kaiti TC","STKaiti","KaiTi",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e171b; --paper:#172329; --paper2:#1d2c33; --ink:#e2ebee; --muted:#93a5ad; --line:#2c3d45;
+  --accent:#e4b24a; --accent-ink:#1d1405; --good:#5cbf86; --bad:#e2776c;
+  --hC:#5c9bd6; --hF:#6aae63; --hM:#9b98cf; --hS:#4cb8b5;
+  --card-back:#24414c; --card-back2:#2f5361;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e171b; --paper:#172329; --paper2:#1d2c33; --ink:#e2ebee; --muted:#93a5ad; --line:#2c3d45;
+  --accent:#e4b24a; --accent-ink:#1d1405; --good:#5cbf86; --bad:#e2776c;
+  --hC:#5c9bd6; --hF:#6aae63; --hM:#9b98cf; --hS:#4cb8b5;
+  --card-back:#24414c; --card-back2:#2f5361;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+#app{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1.5px solid var(--ink);background:var(--paper);border-radius:999px;padding:.5em 1.15em;font-weight:500;transition:transform .12s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.ghost{border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:500}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ---------- setup ---------- */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:start}
+.hero h1{font-size:clamp(40px,7vw,72px);line-height:1.05;letter-spacing:.04em}
+.hero .sub{font-family:var(--f-display);font-size:clamp(18px,2.4vw,24px);margin-top:6px}
+.strip{display:flex;gap:6px;margin:18px 0 14px}
+.strip span{flex:1;height:8px;border-radius:4px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.field{display:grid;gap:8px;margin-bottom:18px}
+.field>label,.field>.lbl{font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--paper2);border-radius:10px;padding:.45em 1em}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.names input{width:100%;font:inherit;padding:.45em .7em;border:1.5px solid var(--line);border-radius:10px;background:var(--paper2);color:var(--ink)}
+.variants{display:grid;gap:8px}
+.variant{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper2);text-align:left}
+.variant[aria-pressed="true"]{border-color:var(--ink)}
+.variant:disabled{opacity:.45;cursor:not-allowed}
+.variant .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);flex:none;margin-top:4px}
+.variant[aria-pressed="true"] .dot{border-color:var(--ink);background:radial-gradient(var(--ink) 45%,transparent 50%)}
+.variant b{display:block}
+.variant small{color:var(--muted);display:block;line-height:1.45}
+.letter{font-family:var(--f-display);font-size:17px;line-height:1.85;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);max-width:62ch}
+.letter h3{text-align:center;font-size:22px;margin-bottom:10px}
+.letter p{margin:.55em 0}
+.letter .sign{text-align:right;margin-top:14px}
+details.rules{margin-top:16px}
+details.rules summary{cursor:pointer;font-weight:700}
+details.rules ol{padding-left:1.3em;margin:.6em 0}
+
+/* ---------- game ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.topbar h1{font-size:26px;letter-spacing:.06em}
+.counter{font-variant-numeric:tabular-nums;font-weight:700}
+.meter{display:flex;gap:3px;margin-top:4px}
+.meter i{width:9px;height:9px;border-radius:2px;background:var(--line)}
+.meter i.on{background:var(--accent)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.table{display:grid;gap:16px;min-width:0}
+.turnbanner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--paper);border-radius:14px;padding:12px 16px}
+.turnbanner .who{font-family:var(--f-display);font-size:22px}
+.turnbanner .step{font-size:14px;opacity:.85}
+.piles{display:grid;grid-template-columns:auto auto 1fr;gap:16px;align-items:start}
+.pilebox{display:grid;gap:6px;justify-items:center;text-align:center}
+.pilebox .lbl{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.stack{width:96px;aspect-ratio:5/7;border-radius:10px;position:relative;max-width:100%}
+.stack.back{background:repeating-linear-gradient(135deg,var(--card-back) 0 8px,var(--card-back2) 8px 16px);box-shadow:3px 3px 0 var(--line),6px 6px 0 var(--line);display:grid;place-items:center;color:#e9f1f2;font-family:var(--f-display);font-size:28px}
+.stack.empty{border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px}
+.count{font-variant-numeric:tabular-nums;font-size:13px}
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:100%;display:grid;gap:10px;align-content:start;min-width:0}
+.stage .say{display:flex;gap:10px;align-items:flex-start}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--f-display);font-size:20px;color:#fff}
+.bubble{background:var(--paper2);border-radius:4px 12px 12px 12px;padding:8px 12px;font-family:var(--f-display);font-size:16px;line-height:1.6;min-width:0}
+.bubble b{font-family:var(--f-body);font-size:12px;display:block;color:var(--muted);font-weight:500}
+
+/* habitat card */
+.hab{--h:var(--hC);width:96px;aspect-ratio:5/7;border-radius:10px;background:var(--h);color:#fff;display:grid;grid-template-rows:auto 1fr auto;padding:8px;text-align:center;position:relative;box-shadow:var(--shadow);max-width:100%;border:2px solid transparent}
+.hab.C{--h:var(--hC)}.hab.F{--h:var(--hF)}.hab.M{--h:var(--hM)}.hab.S{--h:var(--hS)}
+:root[data-theme="dark"] .hab, .hab{color:#fff}
+.hab .code{font-weight:700;font-size:20px;line-height:1;text-align:left}
+.hab svg{width:70%;margin:auto;display:block}
+.hab .nm{font-size:12px;line-height:1.25;font-weight:700}
+.hab.big{width:120px}
+.hab.big .nm{font-size:14px}
+.hab.sm{width:62px;padding:5px}
+.hab.sm .code{font-size:14px}.hab.sm .nm{font-size:9.5px}
+button.hab{cursor:pointer}
+button.hab[aria-pressed="true"]{border-color:var(--accent);outline:3px solid var(--accent)}
+.habrow{display:flex;gap:10px;flex-wrap:wrap}
+.hab.img{padding:0;background:var(--paper2);overflow:hidden;display:block;border-radius:8px;aspect-ratio:2/3}
+.hab.img img{width:100%;height:100%;object-fit:cover;display:block}
+.hab.big{width:150px}
+button.hab.img{border:3px solid transparent}
+.habpick{display:grid;gap:4px;justify-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.zoomwrap{display:grid;justify-items:center;gap:10px}
+.zoomwrap img{max-height:72vh;width:auto;max-width:100%;border-radius:10px;box-shadow:var(--shadow)}
+.introimgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.introimgs button{padding:0;border:0;background:none;border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+.introimgs img{display:block;width:100%}
+@media (max-width:700px){.introimgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* creature cards */
+.public h2{font-size:20px}
+.biorow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
+.bio{perspective:900px;background:none;border:0;padding:0;text-align:center;width:100%;max-width:190px;justify-self:center}
+.bio-inner{position:relative;width:100%;aspect-ratio:500/716;transition:transform .55s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.bio.flipped .bio-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:grid;grid-template-rows:1fr auto;box-shadow:var(--shadow);border:2px solid var(--line);background:var(--paper)}
+.face.back{transform:rotateY(180deg);display:grid;place-items:center;align-content:center;gap:6px;color:#fff;border-color:transparent}
+.face.back.C{background:var(--hC)}.face.back.F{background:var(--hF)}.face.back.M{background:var(--hM)}.face.back.S{background:var(--hS)}
+.face.back .ans{font-size:12px;letter-spacing:.1em;opacity:.85}
+.face.back .code{font-size:40px;font-weight:700;line-height:1}
+.face.back .hn{font-weight:700;font-size:14px;padding:0 6px}
+.face.back svg{width:46%}
+.art{min-height:0;display:grid;place-items:center;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover}
+.art svg{width:100%;height:100%}
+.cap{padding:6px 6px 8px;border-top:1px solid var(--line);background:var(--paper)}
+.cap .zh{font-weight:700;font-size:15px;line-height:1.3}
+.cap .en{font-size:11px;color:var(--muted);line-height:1.2}
+.bio.selectable{cursor:pointer}
+.bio.selectable:hover .face.front{border-color:var(--ink)}
+.bio.selected .face.front{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent),var(--shadow)}
+.bio:disabled{cursor:default}
+.slot-empty{border:2px dashed var(--line);border-radius:12px;aspect-ratio:5/7;display:grid;place-items:center;color:var(--muted);font-size:13px;width:100%;max-width:190px;justify-self:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.result{border-radius:12px;padding:12px 14px;font-weight:500}
+.result.ok{background:color-mix(in srgb,var(--good) 16%,var(--paper));border:1.5px solid var(--good)}
+.result.no{background:color-mix(in srgb,var(--bad) 12%,var(--paper));border:1.5px solid var(--bad)}
+.result.neutral{background:var(--paper2);border:1.5px solid var(--line)}
+
+/* side */
+.side{display:grid;gap:14px;min-width:0}
+.player{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.player.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.player .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.player .nm{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.player .sc{font-family:var(--f-display);font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.player .meta{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--paper2)}
+.chip.tool{border-color:var(--accent)}
+.chip.used{text-decoration:line-through;opacity:.5}
+.team-tag{font-size:11px;border-radius:4px;padding:0 5px;background:var(--ink);color:var(--paper);margin-right:4px}
+.log{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.log ol{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;max-height:260px;overflow:auto}
+.log li{border-bottom:1px dashed var(--line);padding-bottom:4px}
+.intro-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,18,22,.55);display:grid;place-items:center;padding:20px;z-index:20}
+.modal .box{background:var(--paper);color:var(--ink);border-radius:14px;padding:20px;max-width:720px;width:100%;max-height:88vh;overflow:auto;box-shadow:var(--shadow)}
+.introgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.intro{border:2px solid var(--h);border-radius:12px;overflow:hidden;--h:var(--hC)}
+.intro.C{--h:var(--hC)}.intro.F{--h:var(--hF)}.intro.M{--h:var(--hM)}.intro.S{--h:var(--hS)}
+.intro .hd{background:var(--h);color:#fff;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.intro .hd svg{width:34px;flex:none}
+.intro .hd b{font-size:16px;display:block;line-height:1.2}
+.intro .hd small{opacity:.9}
+.intro .bd{padding:8px 12px;font-size:14px}
+
+/* end */
+.ending{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.rank{display:grid;gap:8px}
+.rank .r{display:flex;justify-content:space-between;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;gap:10px}
+.rank .r.win{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.rank .badge{font-size:12px;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 10px;font-weight:700;white-space:nowrap}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.map .col{border-left:4px solid var(--h);padding:4px 10px;background:var(--paper);border-radius:0 8px 8px 0;--h:var(--hC)}
+.map .col.C{--h:var(--hC)}.map .col.F{--h:var(--hF)}.map .col.M{--h:var(--hM)}.map .col.S{--h:var(--hS)}
+.map .col b{display:block;font-size:13px}
+.map .col span{font-size:13px;color:var(--muted)}
+
+@media (max-width:900px){
+  .hero,.game,.ending{grid-template-columns:minmax(0,1fr)}
+  .side{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .side .log{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .names{grid-template-columns:1fr}
+  .piles{grid-template-columns:auto auto;}
+  .piles .stage{grid-column:1/-1}
+  .biorow{gap:8px}
+  .cap .zh{font-size:13px}
+  .introgrid,.map{grid-template-columns:minmax(0,1fr)}
+  .stack,.hab{width:80px}
+}
+.face.imgface{display:block;border:0;background:var(--paper2)}
+.face.imgface img{width:100%;height:100%;object-fit:cover;display:block}
+.bio.selected .face.imgface{box-shadow:0 0 0 4px var(--accent),var(--shadow)}
+.bio.selectable:hover .face.imgface{box-shadow:0 0 0 2px var(--ink),var(--shadow)}
+.minirow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.minirow .bio{max-width:none}
+.map{grid-template-columns:minmax(0,1fr)!important}
+.roles{display:grid;gap:8px}
+.rolecard{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-left:5px solid var(--rc);border-radius:10px;padding:10px 12px;background:var(--paper2)}
+.rinfo{display:grid;gap:4px;min-width:0;flex:1}
+.rt{font-weight:700}
+.rb{font-size:13px;line-height:1.5}
+.rinfo input{width:100%;font:inherit;padding:.35em .6em;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.avatar.big{width:48px;height:48px;font-size:22px;border:0;cursor:pointer}
+.avatar.xs{width:22px;height:22px;font-size:12px;display:inline-grid;vertical-align:-5px;margin-right:6px}
+button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
+.stage.cpu .actions,.stage.cpu .actions+.muted{display:none}
+.cpunote{font-size:13px;font-weight:700;color:var(--accent)}
+.seg.sm{flex-wrap:nowrap;flex:none}
+.seg.sm button{padding:.2em .8em;font-size:13px}
+.cpu-tag{font-size:11px;border:1px solid var(--muted);color:var(--muted);border-radius:4px;padding:0 4px;margin-left:4px;font-weight:500}
+@media (prefers-reduced-motion:reduce){.bio-inner,.btn{transition:none}}
+</style>
+
+<div id="app"></div>
+<div id="modal-root"></div>
+
+<script>
+/* =========================================================
+   卡牌資料：之後拿到卡牌設計，只要改這裡。
+   img 填圖片網址或 data: URI 即可換掉佔位圖；info 會在翻背核對時顯示。
+   ========================================================= */
+const HABITATS = {
+  C:{zh:'沙灘與海草床', en:'Beaches & Seagrass Beds', village:'藍色海岸村', img:'cards/hab-C.jpg',
+     env:'沙灘連接海洋，淺海中生長著海草床。', words:['sea 海洋','beach 沙灘','seagrass 海草'],
+     guide:'琵鷺信使', glyph:'信', quote:'我帶來了一張河口的線索！快看看，哪位居民的紀錄應該放在這裡？'},
+  F:{zh:'低海拔森林與林緣', en:'Lowland Forests & Forest Edges', village:'綠色森林村', img:'cards/hab-F.jpg',
+     env:'從茂密林下走到林緣，光線逐漸變亮。', words:['forest 森林','forest edge 林緣','fern 蕨類'],
+     guide:'穿山甲偵探', glyph:'探', quote:'先別急著猜答案！看看線索，再仔細比對，才知道哪一筆紀錄最合理。'},
+  M:{zh:'中高海拔森林', en:'Mid- to High-elevation Forests', village:'雲霧高山村', img:'cards/hab-M.jpg',
+     env:'雲霧穿過山稜，林中可見高大的針葉樹。', words:['mountain 山','conifer 針葉樹','mist 霧'],
+     guide:'黑熊隊長', glyph:'隊', quote:'地圖雖然不見了，但只要我們一起尋找線索，一定能幫大家找回紀錄！'},
+  S:{zh:'溪流與溪岸', en:'Streams & Streambanks', village:'流水溪谷村', img:'cards/hab-S.jpg',
+     env:'溪水繞過岩石，溪岸長著草木。', words:['stream 溪流','streambank 溪岸','rock 岩石'],
+     guide:'赤蛙小嚮導', glyph:'嚮', quote:'溪邊有石縫，岸邊有草叢！不同的環境線索，可能幫助我們辨認不同的動物。'}
+};
+const CREATURES = [
+  {id:'b01', no:'01', zh:'綠蠵龜', en:'Green Sea Turtle', hab:'C', glyph:'龜', img:'cards/bio-01-f.jpg', back:'cards/bio-01-b.jpg', info:''},
+  {id:'b02', no:'02', zh:'玳瑁', en:'Hawksbill Sea Turtle', hab:'C', glyph:'瑁', img:'cards/bio-02-f.jpg', back:'cards/bio-02-b.jpg', info:''},
+  {id:'b03', no:'03', zh:'中華白海豚', en:'Indo-Pacific Humpback Dolphin', hab:'C', glyph:'豚', img:'cards/bio-03-f.jpg', back:'cards/bio-03-b.jpg', info:''},
+  {id:'b04', no:'04', zh:'黑面琵鷺', en:'Black-faced Spoonbill', hab:'C', glyph:'鷺', img:'cards/bio-04-f.jpg', back:'cards/bio-04-b.jpg', info:''},
+  {id:'b05', no:'05', zh:'中華穿山甲', en:'Chinese Pangolin', hab:'F', glyph:'甲', img:'cards/bio-05-f.jpg', back:'cards/bio-05-b.jpg', info:''},
+  {id:'b06', no:'06', zh:'石虎', en:'Leopard Cat', hab:'F', glyph:'虎', img:'cards/bio-06-f.jpg', back:'cards/bio-06-b.jpg', info:''},
+  {id:'b07', no:'07', zh:'臺灣獼猴', en:'Formosan Rock Macaque', hab:'F', glyph:'猴', img:'cards/bio-07-f.jpg', back:'cards/bio-07-b.jpg', info:''},
+  {id:'b08', no:'08', zh:'翡翠樹蛙', en:'Emerald Green Treefrog', hab:'F', glyph:'翠', img:'cards/bio-08-f.jpg', back:'cards/bio-08-b.jpg', info:''},
+  {id:'b09', no:'09', zh:'臺灣黑熊', en:'Formosan Black Bear', hab:'M', glyph:'熊', img:'cards/bio-09-f.jpg', back:'cards/bio-09-b.jpg', info:''},
+  {id:'b10', no:'10', zh:'臺灣水鹿', en:'Formosan Sambar', hab:'M', glyph:'鹿', img:'cards/bio-10-f.jpg', back:'cards/bio-10-b.jpg', info:''},
+  {id:'b11', no:'11', zh:'臺灣野山羊', en:'Formosan Serow', hab:'M', glyph:'羊', img:'cards/bio-11-f.jpg', back:'cards/bio-11-b.jpg', info:''},
+  {id:'b12', no:'12', zh:'帝雉', en:'Mikado Pheasant', hab:'M', glyph:'雉', img:'cards/bio-12-f.jpg', back:'cards/bio-12-b.jpg', info:''},
+  {id:'b13', no:'13', zh:'斯文豪氏赤蛙', en:"Swinhoe's Frog", hab:'S', glyph:'斯', img:'cards/bio-13-f.jpg', back:'cards/bio-13-b.jpg', info:''},
+  {id:'b14', no:'14', zh:'拉都希氏赤蛙', en:"Latouche's Frog", hab:'S', glyph:'拉', img:'cards/bio-14-f.jpg', back:'cards/bio-14-b.jpg', info:''},
+  {id:'b15', no:'15', zh:'臺灣紫嘯鶇', en:'Taiwan Whistling-Thrush', hab:'S', glyph:'鶇', img:'cards/bio-15-f.jpg', back:'cards/bio-15-b.jpg', info:''},
+  {id:'b16', no:'16', zh:'黃魚鴞', en:'Tawny Fish Owl', hab:'S', glyph:'鴞', img:'cards/bio-16-f.jpg', back:'cards/bio-16-b.jpg', info:''}
+];
+/* 觀察員角色（純故事設定，不影響規則） */
+const ROLES = [
+  {key:'tide',  name:'阿汐', title:'海岸記錄員', color:'var(--hC)', glyph:'汐', partner:'琵鷺信使', bio:'在漁港長大，看得懂潮汐表，最會在沙灘上找足跡。', line:'潮水退了，換我上場！這次的線索會來自哪裡呢？'},
+  {key:'camphor',name:'小樟', title:'森林繪圖員', color:'var(--hF)', glyph:'樟', partner:'穿山甲偵探', bio:'隨身帶著素描本，習慣把看到的葉子和腳印畫下來。', line:'我先把線索畫下來，再仔細比對！'},
+  {key:'mist',  name:'嵐嵐', title:'高山紀錄員', color:'var(--hM)', glyph:'嵐', partner:'黑熊隊長', bio:'跟著登山社走過雲霧森林，對地形和海拔特別敏感。', line:'雲霧散開了，該我出發調查！'},
+  {key:'brook', name:'小澗', title:'溪流聆聽員', color:'var(--hS)', glyph:'澗', partner:'赤蛙小嚮導', bio:'耳朵很靈，光聽溪聲和蛙鳴就能猜出附近有誰。', line:'噓，先聽聽看……好，換我來翻線索！'}
+];
+const CPU_LEVELS = {easy:{zh:'新手',know:.35}, normal:{zh:'普通',know:.65}, hard:{zh:'厲害',know:.95}};
+const HAB_PER_TYPE = 5;   // 四類各五張，共 20 張
+const TOTAL_ACTIONS = 24; // 全場 24 次
+const TOOLS = {note:{zh:'觀察筆記', hint:'撿一張，再配對'}, guide:{zh:'圖鑑', hint:'看三張，挑一張'}};
+const VARIANTS = {
+  basic:{zh:'基本版', desc:'翻棲地卡，從三張公開生物中選一張配對。'},
+  english:{zh:'變化一　英文單字配對', desc:'玩法不變，棲地卡改用英文面。'},
+  tools:{zh:'變化二　觀察筆記與圖鑑', desc:'每位玩家拿到工具卡，可用一次行動改用工具取得棲地卡。'},
+  team:{zh:'四人兩隊競賽', desc:'限 4 人，座位交錯 A1、B1、A2、B2，隊伍總分高者勝。'}
+};
+const BIO = Object.fromEntries(CREATURES.map(c=>[c.id,c]));
+const HCOL = {C:'var(--hC)',F:'var(--hF)',M:'var(--hM)',S:'var(--hS)'};
+
+/* ---------- habitat icons ---------- */
+function habIcon(t){
+  const s='fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  if(t==='C') return `<svg viewBox="0 0 64 48" ${s}><circle cx="46" cy="12" r="6"/><path d="M4 26c6-5 10-5 14 0s8 5 14 0 10-5 14 0 8 5 14 0"/><path d="M4 38c6-5 10-5 14 0s8 5 14 0 10-5 14 0 8 5 14 0"/></svg>`;
+  if(t==='F') return `<svg viewBox="0 0 64 48" ${s}><path d="M20 44V28"/><circle cx="20" cy="18" r="12"/><path d="M44 44V30"/><ellipse cx="44" cy="20" rx="10" ry="13"/><path d="M4 44h56"/></svg>`;
+  if(t==='M') return `<svg viewBox="0 0 64 48" ${s}><path d="M2 44l20-30 12 16 8-10 20 24z"/><path d="M14 22c4-3 8-3 12 0" opacity=".6"/><path d="M40 8c3-2 7-2 10 0" opacity=".7"/></svg>`;
+  return `<svg viewBox="0 0 64 48" ${s}><path d="M8 4c10 8 -6 14 6 22s-4 14 6 18"/><path d="M30 4c10 8 -6 14 6 22s-4 14 6 18"/><ellipse cx="54" cy="36" rx="6" ry="4"/></svg>`;
+}
+/* 佔位圖：顏色不透露棲地 */
+function placeholderArt(c){
+  const n=parseInt(c.id.slice(1));
+  const hues=[200,28,150,330,250,90,10,180,280,45,120,300,220,60,350,160];
+  const h=hues[(n-1)%hues.length];
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="100" height="100" fill="hsl(${h} 30% 86%)"/>
+    <g fill="hsl(${h} 30% 78%)">${Array.from({length:6},(_,i)=>`<circle cx="${(i*37)%100}" cy="${(i*53+20)%100}" r="${10+i*3}"/>`).join('')}</g>
+    <text x="50" y="62" text-anchor="middle" font-size="44" font-family="LXGW WenKai TC,serif" fill="hsl(${h} 35% 25%)">${c.glyph}</text>
+    <text x="50" y="92" text-anchor="middle" font-size="7" fill="hsl(${h} 25% 35%)" font-family="sans-serif" letter-spacing="1">圖片待補</text></svg>`;
+}
+
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const habType=id=>id[0];
+function habName(t){return state.mode==='english'?HABITATS[t].en:HABITATS[t].zh;}
+
+/* ---------- state ---------- */
+let state = {
+  phase:'setup',
+  setup:{count:3,names:['','','',''],roles:[0,1,2,3],cpu:[false,false,false,false],level:'normal',mode:'basic'},
+};
+let flipNow=false; // trigger flip animation on next render
+
+function newGame(){
+  const {count,names,mode}=state.setup; const roles=state.setup.roles||[0,1,2,3];
+  const n = mode==='team'?4:count;
+  let players = Array.from({length:n},(_,i)=>{const cpu=!!(state.setup.cpu||[])[i]; const kp=CPU_LEVELS[state.setup.level||'normal'].know;
+    return {name:cpu?ROLES[roles[i]].name:((names[i]||'').trim()||ROLES[roles[i]].name),role:roles[i],cpu,
+      know:cpu?Object.fromEntries(CREATURES.map(c=>[c.id,Math.random()<kp?c.hab:null])):null,cards:[],tools:[],used:[]};});
+  if(mode==='team') players.forEach((p,i)=>{p.team=i%2===0?'A':'B'; p.seat=(i%2===0?'A':'B')+(i<2?1:2);});
+  if(mode==='tools'){
+    if(n===2){players.forEach(p=>p.tools=['note','guide']);}
+    else { const pool=shuffle(['note','note','guide','guide']); players.forEach((p,i)=>p.tools=[pool[i]]); }
+  }
+  const habs=[];for(const t of 'CFMS')for(let i=1;i<=HAB_PER_TYPE;i++)habs.push(t+i);
+  const bio=shuffle(CREATURES.map(c=>c.id));
+  state = {
+    phase:'turn', setup:state.setup, mode, players,
+    perPlayer: TOTAL_ACTIONS/n, cur: Math.floor(Math.random()*n), first:null, actionsDone:0,
+    habDeck: shuffle(habs), habDiscard: [], bioDeck: bio.slice(3), publicBio: bio.slice(0,3),
+    turn:{step:'start'}, log:[]
+  };
+  state.first=state.cur;
+  addLog(`隨機決定由 ${state.players[state.cur].name} 先開始，順時針輪流。`);
+  render();
+}
+function addLog(s){state.log.unshift(s); if(state.log.length>60) state.log.pop();}
+const cp=()=>state.players[state.cur];
+function leftFor(i){const n=state.players.length;const order=(i-state.first+n)%n;const used=Math.max(0,Math.floor((state.actionsDone-order+n-1)/n));return Math.max(0,state.perPlayer-used);}
+const taken=()=>state.players.reduce((a,p)=>a+p.cards.length,0);
+
+/* ---------- actions ---------- */
+function drawHabitat(){
+  if(state.habDeck.length===0){
+    state.habDeck=shuffle(state.habDiscard); state.habDiscard=[];
+    addLog('棲地牌堆用完，把棄牌洗回成新牌堆。');
+  }
+  const h=state.habDeck.pop();
+  state.turn={step:'choose',habitat:h,via:'draw'};
+  addLog(`${cp().name} 翻出 ${habType(h)}「${habName(habType(h))}」。`);
+}
+function startNote(){
+  if(!state.habDiscard.length) return;
+  state.turn={step:'note'};
+}
+function pickNote(t){
+  let i=-1; for(let k=state.habDiscard.length-1;k>=0;k--){ if(habType(state.habDiscard[k])===t){i=k;break;} }
+  if(i<0) return;
+  const h=state.habDiscard.splice(i,1)[0];
+  useTool('note');
+  state.turn={step:'choose',habitat:h,via:'note'};
+  addLog(`${cp().name} 使用觀察筆記，從棄牌堆撿回 ${t}「${habName(t)}」。`);
+}
+function startGuide(){
+  useTool('guide');
+  if(state.habDeck.length<3 && state.habDiscard.length){
+    state.habDeck = shuffle(state.habDiscard).concat(state.habDeck); // 洗勻補到牌堆底（陣列尾端為牌頂）
+    state.habDiscard=[];
+    addLog('牌堆不足 3 張，先把棄牌洗勻補到牌堆底。');
+  }
+  const k=Math.min(3,state.habDeck.length);
+  const cards=state.habDeck.splice(state.habDeck.length-k,k).reverse();
+  state.turn={step:'guide',cards,chosen:null,rest:[]};
+  addLog(`${cp().name} 使用圖鑑，查看棲地牌堆頂 ${k} 張：${cards.map(habType).join('、')}。`);
+}
+function pickGuide(i){
+  const t=state.turn; t.chosen=t.cards[i]; t.rest=t.cards.filter((_,j)=>j!==i);
+}
+function confirmGuide(){
+  const t=state.turn;
+  state.habDeck = t.rest.slice().reverse().concat(state.habDeck); // rest[0] 先放 → 最靠近底部之上；rest 順序即由上到下
+  addLog(`${cp().name} 選了 ${habType(t.chosen)}，其餘 ${t.rest.map(habType).join('、')||'無'} 放回牌堆底。`);
+  state.turn={step:'choose',habitat:t.chosen,via:'guide'};
+}
+function useTool(k){const p=cp();const i=p.tools.indexOf(k); if(i>=0){p.tools.splice(i,1);p.used.push(k);}}
+function selectBio(id){ if(state.turn.step!=='choose')return; state.turn.selected = state.turn.selected===id?null:id; }
+function check(){
+  const t=state.turn; if(!t.selected) return;
+  const c=BIO[t.selected]; const ok = c.hab===habType(t.habitat);
+  t.step='result'; t.ok=ok; t.passed=false; flipNow=true;
+  if(ok) addLog(`${cp().name} 選「${c.zh}」配 ${habType(t.habitat)}，翻背核對：正確！得 1 分。`);
+  else { addLog(`${cp().name} 選「${c.zh}」配 ${habType(t.habitat)}，翻背核對：答案是 ${c.hab}，本次不得分。`);
+    state.players.forEach(x=>{ if(x.cpu) x.know[c.id]=c.hab; }); }
+}
+function pass(){
+  const t=state.turn; t.step='result'; t.ok=false; t.passed=true; t.selected=null;
+  addLog(`${cp().name} 判斷沒有符合 ${habType(t.habitat)} 的動物，本次不配對。`);
+}
+function endTurn(){
+  const t=state.turn;
+  if(t.ok){
+    const id=t.selected; cp().cards.push(id);
+    const i=state.publicBio.indexOf(id);
+    if(state.bioDeck.length) state.publicBio[i]=state.bioDeck.pop();
+    else state.publicBio.splice(i,1);
+  }
+  if(t.habitat) state.habDiscard.push(t.habitat);
+  state.actionsDone++;
+  if(taken()>=CREATURES.length){ addLog('所有生物紀錄都被找回了，立即結算！'); state.phase='end'; render(); return; }
+  if(state.actionsDone>=TOTAL_ACTIONS){ addLog('調查次數用完，結算。'); state.phase='end'; render(); return; }
+  state.cur=(state.cur+1)%state.players.length;
+  state.turn={step:'start'};
+  render();
+}
+function cancelNote(){ state.turn={step:'start'}; }
+
+/* ---------- render: cards ---------- */
+function habFace(t){
+  const H=HABITATS[t]; const nm=state.mode==='english'?H.en:H.zh;
+  return H.img?`<img src="${esc(H.img)}" alt="棲地卡 ${t} ${esc(H.zh)} ${esc(H.en)}">`:`<span class="code">${t}</span>${habIcon(t)}<span class="nm">${esc(nm)}</span>`;
+}
+function habCls(t){return `hab ${t} ${HABITATS[t].img?'img':''}`;}
+function habCard(id_or_t, cls=''){
+  const t=id_or_t.length>1?habType(id_or_t):id_or_t;
+  return `<div class="${habCls(t)} ${cls}" role="img" aria-label="棲地卡 ${t} ${esc(HABITATS[t].zh)}">${habFace(t)}</div>`;
+}
+function bioCard(id,{selectable=false,selected=false,flipped=false,free=false,cls=''}={}){
+  const c=BIO[id]; const h=HABITATS[c.hab];
+  const front=c.img?`<div class="face front imgface"><img src="${esc(c.img)}" alt="${esc(c.zh)} 正面"></div>`
+    :`<div class="face front"><div class="art">${placeholderArt(c)}</div><div class="cap"><div class="zh">${esc(c.zh)}</div><div class="en">${esc(c.en)}</div></div></div>`;
+  const back=c.back?`<div class="face back imgface"><img src="${esc(c.back)}" alt="${esc(c.en)} 背面：${c.hab} ${esc(h.zh)}"></div>`
+    :`<div class="face back ${c.hab}"><span class="ans">卡背答案</span>${habIcon(c.hab)}<span class="code">${c.hab}</span><span class="hn">${esc(h.zh)}<br><small>${esc(h.en)}</small></span></div>`;
+  const act = free?`data-act="flipfree"`:selectable?`data-act="select" data-id="${id}"`:'disabled';
+  const label = free?`${c.zh}，點一下翻面`:`${c.zh}${selected?'（已選，再點一次翻面核對）':''}`;
+  return `<button class="bio ${selectable||free?'selectable':''} ${selected?'selected':''} ${flipped?'flipped':''} ${cls}" ${act} aria-label="${esc(label)}">
+    <div class="bio-inner">${front}${back}</div></button>`;
+}
+
+/* ---------- render: screens ---------- */
+function render(){
+  const app=$('#app');
+  if(state.phase==='setup') app.innerHTML=renderSetup();
+  else if(state.phase==='turn') app.innerHTML=renderGame();
+  else app.innerHTML=renderEnd();
+  setTimeout(scheduleCpu,0);
+  if(flipNow){
+    flipNow=false;
+    const el=app.querySelector('.bio.to-flip');
+    if(el){ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('flipped'))); }
+  }
+}
+const LETTER_OPEN = `<div class="letter"><h3>村長的緊急求救信</h3>
+<p>親愛的山海觀察隊隊員：</p>
+<p>我們是住在臺灣的動物居民。昨天，一場大風把我們的生態地圖吹得四散，許多動物的生活紀錄都不見了。</p>
+<p>我們不知道哪些紀錄應該放在海岸、森林、高山或溪流，也擔心大家會因此忘記每種動物需要什麼樣的生活環境。</p>
+<p>現在，我們需要你們的幫助！</p>
+<p>每一次，你們都會收到一張棲地線索。請從眼前的三種動物中，找出最符合線索的居民，再翻開卡片背面確認答案。</p>
+<p>如果找到正確的動物，就能幫牠找回一筆紀錄，讓自己的調查成果增加一分。</p>
+<p>請記住，真正厲害的觀察員，不是每次都猜對的人，而是願意觀察、查證，並且從線索中學習的人。</p>
+<p>當所有調查結束，我們就能知道誰蒐集了最多紀錄，也希望每一位隊員都能帶走一項新的生態發現。</p>
+<p>山海觀察隊，拜託你們了！</p>
+<p class="sign">動物村村長　敬上</p></div>`;
+
+function renderSetup(){
+  const s=state.setup; const n=s.mode==='team'?4:s.count;
+  const per=TOTAL_ACTIONS/n;
+  return `<div class="hero">
+    <div>
+      <div class="eyebrow">臺灣原生動物 × 棲地配對桌遊</div>
+      <h1>山海觀察隊</h1>
+      <div class="sub">動物村的求救信</div>
+      <div class="strip">${'CFMS'.split('').map(t=>`<span style="background:${HCOL[t]}"></span>`).join('')}</div>
+      <p class="muted" style="max-width:52ch">強風吹散了動物村的生態地圖。你們是受邀而來的人類調查夥伴，輪流翻開棲地線索，從三位公開的居民裡找出住在那裡的動物，幫牠找回紀錄。找回最多紀錄的人，就是本次的首席生態調查員。</p>
+      <div class="panel" style="margin-top:18px">
+        <div class="field"><span class="lbl">玩家人數</span>
+          <div class="seg">${[2,3,4].map(k=>`<button data-act="count" data-n="${k}" aria-pressed="${n===k}" ${s.mode==='team'&&k!==4?'disabled':''}>${k} 人</button>`).join('')}</div>
+          <span class="muted" style="font-size:13px">全場共 ${TOTAL_ACTIONS} 次，每人 ${per} 次。大家輪流用同一台裝置操作。</span>
+        </div>
+        <div class="field"><span class="lbl">觀察員</span>
+          <div class="roles">${Array.from({length:n},(_,i)=>{const r=ROLES[s.roles[i]];return `<div class="rolecard" style="--rc:${r.color}">
+            <button class="avatar big" data-act="role" data-i="${i}" title="換一個角色" style="background:${r.color}">${r.glyph}</button>
+            <div class="rinfo"><div class="rt">${s.mode==='team'?`<span class="team-tag">${['A1','B1','A2','B2'][i]}</span>`:''}${r.title}・${r.name}<span class="muted">　夥伴：${r.partner}</span></div>
+            <div class="rb muted">${r.bio}</div>
+            <div class="row" style="gap:8px;flex-wrap:nowrap"><div class="seg sm"><button data-act="cpu" data-i="${i}" data-v="0" aria-pressed="${!s.cpu[i]}">真人</button><button data-act="cpu" data-i="${i}" data-v="1" aria-pressed="${!!s.cpu[i]}">電腦</button></div>
+            ${s.cpu[i]?`<span class="muted" style="font-size:13px">由電腦扮演${r.name}</span>`:`<input id="name${i}" data-name="${i}" value="${esc(s.names[i])}" maxlength="10" aria-label="第 ${i+1} 位玩家名字" placeholder="玩家名字（留空就叫${r.name}）">`}</div></div></div>`}).join('')}</div>
+          ${s.cpu.slice(0,n).some(Boolean)?`<div class="row" style="gap:8px"><span style="font-size:14px">電腦程度</span><div class="seg sm">${Object.entries(CPU_LEVELS).map(([k,v])=>`<button data-act="level" data-l="${k}" aria-pressed="${s.level===k}">${v.zh}</button>`).join('')}</div></div>`:''}
+          <span class="muted" style="font-size:13px">人數不夠時，把座位切成「電腦」就能一起玩。至少要有一位真人。</span>
+          <span class="muted" style="font-size:13px">點頭像可以換角色。角色只是故事設定，不影響規則。</span>
+          ${s.mode==='team'?'<span class="muted" style="font-size:13px">依座位交錯：第 1、3 位是 A 隊，第 2、4 位是 B 隊。</span>':''}
+        </div>
+        <div class="field"><span class="lbl">玩法</span>
+          <div class="variants">${Object.entries(VARIANTS).map(([k,v])=>`<button class="variant" data-act="mode" data-m="${k}" aria-pressed="${s.mode===k}"><span class="dot"></span><span><b>${v.zh}</b><small>${v.desc}</small></span></button>`).join('')}</div>
+        </div>
+        <button class="btn primary" data-act="start" style="font-size:17px;padding:.6em 1.6em">出發調查</button>
+        <details class="rules"><summary>規則摘要</summary>
+          <ol>
+            <li>公開 3 張生物卡；20 張棲地卡洗勻蓋放。不發手牌。</li>
+            <li>輪到你：翻 1 張棲地卡，從公開生物中選 1 張你認為住在這裡的動物。</li>
+            <li>翻卡背核對。正確就取得該生物卡（1 分）並補 1 張公開生物；選錯或沒有符合，本次不得分。</li>
+            <li>棲地卡放進棄牌堆，換下一位。棲地牌堆用完就把棄牌洗回。</li>
+            <li>全場 24 次行動後，或 16 張生物全部被取得時，立即結算。最高分獲勝，同分並列。</li>
+          </ol>
+          <p class="muted">變化二：輪到你時，可改用 1 張工具代替正常翻牌。觀察筆記從棄牌堆挑 1 張棲地卡；圖鑑查看牌堆頂 3 張選 1 張，其餘放回牌堆底。每張工具只能用一次。</p>
+        </details>
+      </div>
+    </div>
+    <div>${LETTER_OPEN}</div>
+  </div>`;
+}
+
+function stageHTML(){
+  const t=state.turn, p=cp(), tools=state.mode==='tools';
+  if(t.step==='start'){
+    const canNote=p.tools.includes('note')&&state.habDiscard.length>0;
+    return `<div class="say"><div class="avatar" style="background:${ROLES[p.role].color}">${ROLES[p.role].glyph}</div><div class="bubble"><b>${ROLES[p.role].title}・${esc(p.name)}</b>${ROLES[p.role].line}</div></div>
+      <div class="actions"><button class="btn primary" data-act="draw">翻一張棲地卡</button>
+      ${tools&&p.tools.includes('note')?`<button class="btn" data-act="note" ${canNote?'':'disabled'} title="${canNote?'':'棄牌堆沒有卡，不能使用'}">使用觀察筆記</button>`:''}
+      ${tools&&p.tools.includes('guide')?`<button class="btn" data-act="guide">使用圖鑑</button>`:''}</div>
+      ${tools&&p.tools.includes('note')&&!canNote?'<span class="muted" style="font-size:13px">棄牌堆還沒有卡，觀察筆記暫時不能用。</span>':''}
+      ${tools&&!p.tools.length?'<span class="muted" style="font-size:13px">你的工具都用完了。</span>':''}`;
+  }
+  if(t.step==='note'){
+    const counts={};state.habDiscard.forEach(h=>counts[habType(h)]=(counts[habType(h)]||0)+1);
+    return `<div><b>觀察筆記：</b>從棲地棄牌堆挑 1 張。</div>
+      <div class="habrow">${Object.keys(counts).sort().map(k=>`<div class="habpick"><button class="${habCls(k)}" data-act="notepick" data-t="${k}" aria-label="撿回 ${k} ${esc(HABITATS[k].zh)}">${habFace(k)}</button><span>${k} ×${counts[k]}</span></div>`).join('')}</div>
+      <div class="actions"><button class="btn ghost" data-act="cancel">先不用，回去</button></div>`;
+  }
+  if(t.step==='guide'){
+    return `<div><b>圖鑑：</b>這 ${t.cards.length} 張只是暫時查看。選 1 張當本次棲地卡，其餘放回牌堆底。</div>
+      <div class="habrow">${t.cards.map((h,i)=>`<button class="${habCls(habType(h))}" data-act="guidepick" data-i="${i}" aria-pressed="${t.chosen===h}">${habFace(habType(h))}</button>`).join('')}</div>
+      ${t.chosen?`<div class="row"><span>放回牌堆底（由上到下）：<b>${t.rest.map(habType).join(' → ')||'無'}</b></span>${t.rest.length>1?'<button class="btn ghost" data-act="swap">交換順序</button>':''}</div>
+      <div class="actions"><button class="btn primary" data-act="guideok">用 ${habType(t.chosen)} 這張</button></div>
+      <span class="muted" style="font-size:13px">三張都配不到？照樣選一張，下一步按「沒有符合的動物」即可放棄，這張會進棄牌堆。</span>`:''}`;
+  }
+  const ht=habType(t.habitat), H=HABITATS[ht];
+  const say=`<div class="say"><div class="avatar" style="background:${HCOL[ht]}">${H.glyph}</div><div class="bubble"><b>${H.guide}・${H.village}</b>${esc(H.quote)}</div></div>`;
+  const card=`<div class="row" style="align-items:flex-start;gap:14px"><button class="${habCls(ht)} big" data-act="zoom" data-t="${ht}" title="點一下放大" style="cursor:zoom-in">${habFace(ht)}</button><div style="min-width:0;flex:1"><div class="eyebrow">本次棲地線索${t.via==='note'?'（觀察筆記）':t.via==='guide'?'（圖鑑）':''}</div>
+    <h2 style="font-size:22px">${ht}　${esc(habName(ht))}</h2>
+    ${state.mode==='english'?`<div class="muted" style="font-size:13px">${esc(H.words.join('・'))}</div>`:`<div class="muted" style="font-size:14px">${esc(H.env)}</div>`}
+    <div class="muted" style="font-size:12px;margin-top:6px">點卡片可以放大查看。</div></div></div>`;
+  if(t.step==='choose'){
+    return say+card+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在下方選一張生物'}</button>
+      <button class="btn ghost" data-act="pass">沒有符合的動物</button></div>
+      <span class="muted" style="font-size:13px">點一張生物卡選擇，再點一次就會翻面核對。</span>`;
+  }
+  // result
+  let msg;
+  if(t.passed) msg=`<div class="result neutral">本次不配對，不得分。${ht} 卡放進棄牌堆。</div>`;
+  else if(t.ok){ const c=BIO[t.selected]; msg=`<div class="result ok">配對正確！「${esc(c.zh)}」的紀錄找回來了，${esc(p.name)} 得 1 分。${c.info?'<br>'+esc(c.info):''}</div>`; }
+  else { const c=BIO[t.selected]; msg=`<div class="result no">卡背答案是 ${c.hab}「${esc(HABITATS[c.hab].zh)}」，不是 ${ht}。本次不得分，「${esc(c.zh)}」翻回正面留在公開區。</div>`; }
+  const last = state.actionsDone+1>=TOTAL_ACTIONS || (t.ok && taken()+1>=CREATURES.length);
+  return card+msg+`<div class="actions"><button class="btn primary" data-act="next">${last?'看結算':'換下一位'}</button></div>`;
+}
+
+function renderGame(){
+  const t=state.turn, p=cp(), n=state.players.length;
+  const stepTxt={start:'選擇行動',note:'觀察筆記',guide:'圖鑑',choose:'選一張生物配對',result:'核對結果'}[t.step];
+  const done=state.actionsDone;
+  const topHab=state.habDiscard[state.habDiscard.length-1];
+  const teamScores=state.mode==='team'?{A:0,B:0}:null;
+  if(teamScores) state.players.forEach(x=>teamScores[x.team]+=x.cards.length);
+  return `<div class="topbar"><div><h1>山海觀察隊</h1><span class="muted" style="font-size:13px">${VARIANTS[state.mode].zh}</span></div>
+    <div style="text-align:right"><div class="counter">第 ${Math.min(done+1,TOTAL_ACTIONS)} / ${TOTAL_ACTIONS} 次調查</div>
+    <div class="meter" aria-hidden="true">${Array.from({length:TOTAL_ACTIONS},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('')}</div></div></div>
+  <div class="game">
+    <div class="table">
+      <div class="turnbanner"><div><div class="step">輪到</div><div class="who">${p.seat?`<span class="team-tag" style="background:var(--paper);color:var(--ink)">${p.seat}</span>`:''}${esc(p.name)}<span style="font-family:var(--f-body);font-size:13px;opacity:.75">　${ROLES[p.role].title}</span></div></div>
+        <div class="step">${stepTxt}　·　本人剩 ${leftFor(state.cur)} 次（含這次）</div></div>
+      <div class="piles">
+        <div class="pilebox"><span class="lbl">棲地牌堆</span>${state.habDeck.length?`<div class="stack back">山海</div>`:`<div class="stack empty">空</div>`}<span class="count">${state.habDeck.length} 張</span></div>
+        <div class="pilebox"><span class="lbl">棲地棄牌堆</span>${topHab?habCard(topHab):`<div class="stack empty">空</div>`}<span class="count">${state.habDiscard.length} 張 <button class="btn ghost" style="padding:0 .6em;font-size:12px" data-act="showdiscard" ${state.habDiscard.length?'':'disabled'}>看全部</button></span></div>
+        <div class="stage ${p.cpu?'cpu':''}">${p.cpu?'<div class="cpunote">電腦玩家自動進行中，請稍候…</div>':''}${stageHTML()}</div>
+      </div>
+      <section class="public">
+        <div class="row" style="justify-content:space-between"><h2>公開生物區</h2>
+          <div class="row"><span class="muted" style="font-size:13px">生物牌堆剩 ${state.bioDeck.length} 張</span><button class="btn ghost" data-act="intro" style="font-size:13px;padding:.3em .9em">查看棲地介紹卡</button></div></div>
+        <div class="biorow">${state.publicBio.map(id=>{
+          const isSel=t.selected===id;
+          if(t.step==='result'&&isSel&&!t.passed) return bioCard(id,{selected:true,flipped:!flipNow}).replace('class="bio','class="bio to-flip');
+          return bioCard(id,{selectable:t.step==='choose',selected:isSel})+(state.mode==='english'?'':'');
+        }).join('')}${Array.from({length:3-state.publicBio.length},()=>`<div class="slot-empty">已無生物可補</div>`).join('')}</div>
+      </section>
+    </div>
+    <aside class="side">
+      ${teamScores?`<div class="player"><div class="top"><span class="nm">隊伍總分</span></div><div class="row" style="justify-content:space-around"><span>A 隊 <b class="sc" style="font-family:var(--f-display);font-size:24px">${teamScores.A}</b></span><span>B 隊 <b style="font-family:var(--f-display);font-size:24px">${teamScores.B}</b></span></div></div>`:''}
+      ${state.players.map((x,i)=>{
+        const left=leftFor(i);
+        return `<div class="player ${i===state.cur?'cur':''}"><div class="top"><span class="nm"><span class="avatar xs" style="background:${ROLES[x.role].color}">${ROLES[x.role].glyph}</span>${x.seat?`<span class="team-tag">${x.seat}</span>`:''}${esc(x.name)}${x.cpu?'<span class="cpu-tag">電腦</span>':''}</span><span class="sc">${x.cards.length}</span></div>
+        <div class="meta">${ROLES[x.role].title}　·　剩 ${left} 次${x.seat?'　·　'+x.team+' 隊':''}</div>
+        ${state.mode==='tools'?`<div class="chips">${x.tools.map(k=>`<span class="chip tool">${TOOLS[k].zh}</span>`).join('')}${x.used.map(k=>`<span class="chip used">${TOOLS[k].zh}</span>`).join('')}</div>`:''}
+        ${x.cards.length?`<div class="chips">${x.cards.map(id=>`<button class="chip" data-act="viewcard" data-id="${id}" title="看卡片">${esc(BIO[id].zh)}</button>`).join('')}</div>`:''}</div>`;}).join('')}
+      <div class="log"><b>調查紀錄</b><ol>${state.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
+      <button class="btn ghost" data-act="quit" style="justify-self:start;font-size:13px">結束這局，回到設定</button>
+    </aside>
+  </div>`;
+}
+
+function renderEnd(){
+  const ps=state.players;
+  let rows;
+  if(state.mode==='team'){
+    const sc={A:0,B:0}; ps.forEach(p=>sc[p.team]+=p.cards.length);
+    const best=Math.max(sc.A,sc.B);
+    rows=['A','B'].sort((a,b)=>sc[b]-sc[a]).map(k=>`<div class="r ${sc[k]===best?'win':''}"><span><b>${k} 隊</b>　<span class="muted">${ps.filter(p=>p.team===k).map(p=>esc(p.name)+' '+p.cards.length).join('、')}</span></span><span class="row"><b style="font-family:var(--f-display);font-size:26px">${sc[k]}</b>${sc[k]===best?`<span class="badge">${sc.A===sc.B?'平手':'獲勝'}</span>`:''}</span></div>`).join('');
+  } else {
+    const best=Math.max(...ps.map(p=>p.cards.length));
+    rows=ps.slice().sort((a,b)=>b.cards.length-a.cards.length).map(p=>`<div class="r ${p.cards.length===best?'win':''}"><span style="min-width:0"><b>${esc(p.name)}</b><br><span class="muted" style="font-size:13px">${p.cards.map(id=>esc(BIO[id].zh)).join('、')||'尚未找回紀錄'}</span></span><span class="row" style="flex:none"><b style="font-family:var(--f-display);font-size:26px">${p.cards.length}</b>${p.cards.length===best?'<span class="badge">首席生態調查員</span>':''}</span></div>`).join('');
+  }
+  const map='CFMS'.split('').map(t=>`<div class="col ${t}"><b>${t}　${HABITATS[t].village}・${HABITATS[t].zh}</b><div class="minirow">${CREATURES.filter(c=>c.hab===t).map(c=>bioCard(c.id,{free:true})).join('')}</div></div>`).join('');
+  return `<div class="topbar"><div><h1>調查結束</h1><span class="muted" style="font-size:13px">${VARIANTS[state.mode].zh}・共進行 ${state.actionsDone} 次調查，找回 ${taken()} / ${CREATURES.length} 筆紀錄</span></div>
+    <div class="row"><button class="btn primary" data-act="again">同樣設定再玩一局</button><button class="btn" data-act="quit">回到設定</button></div></div>
+  <div class="ending"><div><div class="rank">${rows}</div>
+    <h2 style="margin-top:22px;font-size:20px">動物村生態地圖</h2>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">點卡片可以翻面看英文名稱與棲地。遊戲採用各動物的「代表棲地」，不代表牠們只能生活在這個環境。</p>
+    <div class="map">${map}</div></div>
+  <div class="letter"><h3>動物村的感謝信</h3>
+<p>親愛的山海觀察隊：</p><p>謝謝你們完成這次的調查任務！</p>
+<p>在你們的幫助下，我們找回了許多失散的生活紀錄。黑熊隊長終於能重新整理森林資料，琵鷺信使也把海岸村的消息送回來了，溪谷村的居民更不必再擔心自己的紀錄消失。</p>
+<p>你們當中，蒐集最多動物紀錄的隊員，將獲得本次的『首席生態調查員』稱號！</p>
+<p>不過，我們還有一件重要的事想告訴你們。</p>
+<p>這次你們找回的是地圖上的紀錄，但在真實的臺灣，每一種動物都需要合適的環境才能生活。當森林、海岸、溪流或其他棲地受到破壞時，動物也可能受到影響。</p>
+<p>希望你們離開動物村後，仍然記得今天認識的居民。下次走進大自然時，請保持觀察、尊重野生動物，也不要任意干擾牠們的生活。</p>
+<p>因為真正的山海觀察隊，不只會找到動物，更會懂得尊重每一個生命。</p>
+<p>謝謝你們，讓動物村再次充滿生機！</p><p class="sign">動物村全體居民</p></div></div>`;
+}
+
+/* ---------- modals ---------- */
+function openModal(html){ $('#modal-root').innerHTML=`<div class="modal" data-act="closemodal"><div class="box" role="dialog" aria-modal="true">${html}<div style="margin-top:14px;text-align:right"><button class="btn" data-act="closemodal">關閉</button></div></div></div>`; }
+function introModal(){
+  openModal(`<h2>棲地介紹卡</h2><p class="muted" style="margin:4px 0 0">四張固定公開，大家都可以查看。點卡片放大。</p><div class="introimgs">${'CFMS'.split('').map(t=>`<button data-act="zoom" data-t="${t}" aria-label="放大 ${t} ${esc(HABITATS[t].zh)}">${habFace(t)}</button>`).join('')}</div>`);
+}
+function cardModal(id){
+  const c=BIO[id];
+  openModal(`<div class="zoomwrap"><div style="width:min(320px,80vw)">${bioCard(id,{free:true})}</div><div><b>${c.no}　${esc(c.zh)}</b>　<span class="muted">${esc(c.en)}</span></div><span class="muted" style="font-size:13px">點卡片翻面</span></div>`);
+}
+function zoomModal(t){
+  const H=HABITATS[t];
+  openModal(`<div class="zoomwrap">${H.img?`<img src="${esc(H.img)}" alt="棲地卡 ${t} ${esc(H.zh)}">`:habCard(t,'big')}<div><b>${t}　${esc(H.zh)}</b>　<span class="muted">${esc(H.en)}</span></div></div>`);
+}
+function discardModal(){
+  const counts={};state.habDiscard.forEach(h=>counts[habType(h)]=(counts[habType(h)]||0)+1);
+  openModal(`<h2>棲地棄牌堆</h2><p class="muted" style="margin:4px 0 10px">共 ${state.habDiscard.length} 張，公開給所有人看。</p><div class="habrow">${'CFMS'.split('').filter(k=>counts[k]).map(k=>`<div style="text-align:center">${habCard(k)}<div class="count">×${counts[k]}</div></div>`).join('')}</div>`);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act;
+  if(a==='closemodal'){ if(e.target===b||b.tagName==='BUTTON') $('#modal-root').innerHTML=''; return; }
+  if(b.disabled) return;
+  if(state.phase==='turn' && cp().cpu && ['draw','note','notepick','cancel','guide','guidepick','swap','guideok','select','check','pass','next'].includes(a)) return;
+  switch(a){
+    case 'count': state.setup.count=+b.dataset.n; break;
+    case 'role': cycleRole(+b.dataset.i); break;
+    case 'cpu': { const i=+b.dataset.i, v=b.dataset.v==='1'; const n=state.setup.mode==='team'?4:state.setup.count;
+      const c=state.setup.cpu.slice(); c[i]=v; if(c.slice(0,n).every(Boolean)) break; state.setup.cpu=c; break; }
+    case 'level': state.setup.level=b.dataset.l; break;
+    case 'mode': state.setup.mode=b.dataset.m; if(b.dataset.m==='team') state.setup.count=4; break;
+    case 'start': newGame(); return;
+    case 'again': newGame(); return;
+    case 'quit': state={phase:'setup',setup:state.setup}; break;
+    case 'draw': drawHabitat(); break;
+    case 'note': startNote(); break;
+    case 'notepick': pickNote(b.dataset.t); break;
+    case 'cancel': cancelNote(); break;
+    case 'guide': startGuide(); break;
+    case 'guidepick': pickGuide(+b.dataset.i); break;
+    case 'swap': state.turn.rest.reverse(); break;
+    case 'guideok': confirmGuide(); break;
+    case 'select': if(state.turn.step==='choose'&&state.turn.selected===b.dataset.id){ check(); break; } selectBio(b.dataset.id); break;
+    case 'flipfree': b.classList.toggle('flipped'); return;
+    case 'viewcard': cardModal(b.dataset.id); return;
+    case 'check': check(); break;
+    case 'pass': pass(); break;
+    case 'next': endTurn(); return;
+    case 'intro': introModal(); return;
+    case 'showdiscard': discardModal(); return;
+    case 'zoom': zoomModal(b.dataset.t); return;
+    default: return;
+  }
+  render();
+});
+function cycleRole(i){const r=state.setup.roles; const n=state.setup.mode==='team'?4:state.setup.count; const next=(r[i]+1)%ROLES.length; const j=r.indexOf(next); if(j>=0&&j<n){r[j]=r[i];} else if(j>=0){r[j]=r[i];} r[i]=next;}
+document.addEventListener('input',e=>{ const i=e.target.dataset.name; if(i!==undefined) state.setup.names[+i]=e.target.value; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('#modal-root').innerHTML=''; });
+
+/* ---------- computer players ---------- */
+let cpuTimer=null, cpuSeq=0;
+function scheduleCpu(){
+  clearTimeout(cpuTimer);
+  if(state.phase!=='turn'||!cp().cpu) return;
+  const my=++cpuSeq; const d=state.turn.step==='result'?1900:state.turn.step==='choose'&&state.turn.selected?900:1100;
+  cpuTimer=setTimeout(()=>{ if(my===cpuSeq) cpuStep(); }, d*(window.__cpuSpeed||1));
+}
+function knownTypes(p){ return new Set(state.publicBio.filter(id=>p.know[id]).map(id=>p.know[id])); }
+function cpuStep(){
+  if(state.phase!=='turn') return;
+  const p=cp(), t=state.turn;
+  if(t.step==='start'){
+    const kt=knownTypes(p), left=leftFor(state.cur);
+    if(state.mode==='tools'){
+      const ht=p.tools.includes('note')&&state.habDiscard.map(habType).find(x=>kt.has(x));
+      if(ht){ startNote(); pickNote(ht); return render(); }
+      if(p.tools.includes('guide')&&(left<=p.tools.length||Math.random()<.4)){ startGuide(); return render(); }
+      if(p.tools.includes('note')&&state.habDiscard.length&&left<=p.tools.length){ startNote(); pickNote(habType(state.habDiscard[state.habDiscard.length-1])); return render(); }
+    }
+    drawHabitat(); return render();
+  }
+  if(t.step==='guide'){
+    const kt=knownTypes(p); let i=t.cards.findIndex(h=>kt.has(habType(h))); if(i<0) i=0;
+    pickGuide(i); confirmGuide(); return render();
+  }
+  if(t.step==='choose'){
+    if(t.selected){ check(); return render(); }
+    const ht=habType(t.habitat), pub=state.publicBio;
+    let id=pub.find(x=>p.know[x]===ht);
+    if(!id){ const unk=pub.filter(x=>!p.know[x]); id=unk.length?unk[Math.floor(Math.random()*unk.length)]:null; }
+    if(id) selectBio(id); else pass();
+    return render();
+  }
+  if(t.step==='result'){ endTurn(); return; }
+}
+
+/* ---------- boot ---------- */
+window.claude?.hot?.snapshot?.(()=>({state}));
+function start(data){
+  if(data&&data.state) state=data.state;
+  const su=state.setup||{}; su.names=su.names||['','','','']; su.roles=su.roles||[0,1,2,3]; su.cpu=su.cpu||[false,false,false,false]; su.level=su.level||'normal'; su.mode=su.mode||'basic'; su.count=su.count||3; state.setup=su;
+  if(state.phase!=='setup' && (!state.players||state.players.some(p=>p.role===undefined))) state={phase:'setup',setup:su};
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body>
+</html>
