@@ -315,10 +315,9 @@ const HAB_PER_TYPE = 5;   // 四類各五張，共 20 張
 const TOTAL_ACTIONS = 24; // 全場 24 次
 const TOOLS = {note:{zh:'觀察筆記', hint:'撿一張，再配對', img:'cards/tool-note.jpg'}, guide:{zh:'圖鑑', hint:'看三張，挑一張', img:'cards/tool-guide.jpg'}};
 const VARIANTS = {
-  basic:{zh:'基本版', desc:'翻棲地卡，從三張公開生物中選一張配對。'},
+  basic:{zh:'基本版', desc:'抽棲地卡，從三張公開生物中選一張配對。'},
   english:{zh:'變化一　英文單字配對', desc:'玩法不變，棲地卡改用英文面。'},
-  tools:{zh:'變化二　觀察筆記與圖鑑', desc:'每位玩家拿到工具卡，可用一次行動改用工具取得棲地卡。'},
-  team:{zh:'四人兩隊競賽', desc:'限 4 人，座位交錯 A1、B1、A2、B2，隊伍總分高者勝。'}
+  tools:{zh:'變化二　觀察筆記與圖鑑', desc:'每位玩家拿到工具卡，可用一次行動改用工具取得棲地卡。'}
 };
 const BIO = Object.fromEntries(CREATURES.map(c=>[c.id,c]));
 const HCOL = {C:'var(--hC)',F:'var(--hF)',M:'var(--hM)',S:'var(--hS)'};
@@ -775,7 +774,7 @@ function cpuStep(){
 window.claude?.hot?.snapshot?.(()=>({state}));
 function start(data){
   if(data&&data.state) state=data.state;
-  const su=state.setup||{}; su.names=su.names||['','','','']; su.roles=su.roles||[0,1,2,3]; su.cpu=su.cpu||[false,false,false,false]; su.level=su.level||'normal'; su.mode=su.mode||'basic'; su.count=su.count||3; state.setup=su;
+  const su=state.setup||{}; su.names=su.names||['','','','']; su.roles=su.roles||[0,1,2,3]; su.cpu=su.cpu||[false,false,false,false]; su.level=su.level||'normal'; su.mode=(su.mode&&su.mode!=='team')?su.mode:'basic'; su.count=su.count||3; state.setup=su;
   if(state.phase!=='setup' && (!state.players||state.players.some(p=>p.role===undefined))) state={phase:'setup',setup:su};
   render();
 }
