@@ -605,7 +605,7 @@ function stageHTML(){
   const clue = state.beginner&&state.mode!=='english'?`<div class="cluebox"><b>居民線索</b>${esc(H.clue)}</div>`:'';
   if(t.step==='choose'){
     const peekBtn = state.beginner&&p.peek>0?`<button class="btn ${t.peekMode?'primary':''}" data-act="peek">${t.peekMode?'點一張生物偷看卡背（再按取消）':'請教夥伴（偷看 1 張卡背）'}</button>`:'';
-    return (state.mode==='english'?'':say)+card+clue+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點下方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在下方選一張生物'}</button>
+    return (state.mode==='english'?'':say)+card+clue+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點上方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在上方選一張生物'}</button>
       <button class="btn ghost" data-act="pass">沒有符合的動物</button>${peekBtn}</div>
       <span class="muted" style="font-size:13px">點一張生物卡選擇，再點一次就會翻面核對。</span>`;
   }
@@ -632,11 +632,6 @@ function renderGame(){
     <div class="table">
       <div class="turnbanner"><div><div class="step">輪到</div><div class="who">${p.seat?`<span class="team-tag" style="background:var(--paper);color:var(--ink)">${p.seat}</span>`:''}${esc(p.name)}<span style="font-family:var(--f-body);font-size:13px;opacity:.75">　${ROLES[p.role].title}</span></div></div>
         <div class="step">${stepTxt}　·　本人剩 ${leftFor(state.cur)} 次（含這次）</div></div>
-      <div class="piles">
-        <div class="pilebox"><span class="lbl">棲地抽牌袋</span>${state.habDeck.length?`<div class="stack bag"><img src="cards/bag.png" alt="棲地抽牌袋"></div>`:`<div class="stack empty">空</div>`}<span class="count">${state.habDeck.length} 張</span></div>
-        <div class="pilebox"><span class="lbl">棲地棄牌堆</span>${topHab?habCard(topHab):`<div class="stack empty">空</div>`}<span class="count">${state.habDiscard.length} 張 <button class="btn ghost" style="padding:0 .6em;font-size:12px" data-act="showdiscard" ${state.habDiscard.length?'':'disabled'}>看全部</button></span></div>
-        <div class="stage ${p.cpu?'cpu':''}">${p.cpu?'<div class="cpunote">電腦玩家自動進行中，請稍候…</div>':''}${stageHTML()}</div>
-      </div>
       <section class="public">
         <div class="row" style="justify-content:space-between"><h2>公開生物區</h2>
           <div class="row"><span class="muted" style="font-size:13px"><img class="minibag" src="cards/bag.png" alt="">生物抽牌袋剩 ${state.bioDeck.length} 張</span><button class="btn ghost" data-act="intro" style="font-size:13px;padding:.3em .9em">查看棲地介紹卡</button></div></div>
@@ -646,6 +641,11 @@ function renderGame(){
           return bioCard(id,{selectable:t.step==='choose',selected:isSel})+(state.mode==='english'?'':'');
         }).join('')}${Array.from({length:3-state.publicBio.length},()=>`<div class="slot-empty">已無生物可補</div>`).join('')}</div>
       </section>
+      <div class="piles">
+        <div class="pilebox"><span class="lbl">棲地抽牌袋</span>${state.habDeck.length?`<div class="stack bag"><img src="cards/bag.png" alt="棲地抽牌袋"></div>`:`<div class="stack empty">空</div>`}<span class="count">${state.habDeck.length} 張</span></div>
+        <div class="pilebox"><span class="lbl">棲地棄牌堆</span>${topHab?habCard(topHab):`<div class="stack empty">空</div>`}<span class="count">${state.habDiscard.length} 張 <button class="btn ghost" style="padding:0 .6em;font-size:12px" data-act="showdiscard" ${state.habDiscard.length?'':'disabled'}>看全部</button></span></div>
+        <div class="stage ${p.cpu?'cpu':''}">${p.cpu?'<div class="cpunote">電腦玩家自動進行中，請稍候…</div>':''}${stageHTML()}</div>
+      </div>
     </div>
     <aside class="side">
       ${teamScores?`<div class="player"><div class="top"><span class="nm">隊伍總分</span></div><div class="row" style="justify-content:space-around"><span>A 隊 <b class="sc" style="font-family:var(--f-display);font-size:24px">${teamScores.A}</b></span><span>B 隊 <b style="font-family:var(--f-display);font-size:24px">${teamScores.B}</b></span></div></div>`:''}
