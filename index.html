@@ -97,6 +97,8 @@ details.rules ol{padding-left:1.3em;margin:.6em 0}
 .stack{width:96px;aspect-ratio:5/7;border-radius:10px;position:relative;max-width:100%}
 .stack.bag{display:grid;place-items:center}
 .stack.bag svg{width:100%;height:100%}
+.stack.bag img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.2))}
+.minibag{width:26px;height:26px;object-fit:contain;vertical-align:middle}
 .stack.back{background:repeating-linear-gradient(135deg,var(--card-back) 0 8px,var(--card-back2) 8px 16px);box-shadow:3px 3px 0 var(--line),6px 6px 0 var(--line);display:grid;place-items:center;color:#e9f1f2;font-family:var(--f-display);font-size:28px}
 .stack.empty{border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px}
 .count{font-variant-numeric:tabular-nums;font-size:13px}
@@ -614,13 +616,13 @@ function renderGame(){
       <div class="turnbanner"><div><div class="step">輪到</div><div class="who">${p.seat?`<span class="team-tag" style="background:var(--paper);color:var(--ink)">${p.seat}</span>`:''}${esc(p.name)}<span style="font-family:var(--f-body);font-size:13px;opacity:.75">　${ROLES[p.role].title}</span></div></div>
         <div class="step">${stepTxt}　·　本人剩 ${leftFor(state.cur)} 次（含這次）</div></div>
       <div class="piles">
-        <div class="pilebox"><span class="lbl">棲地抽牌袋</span>${state.habDeck.length?`<div class="stack bag">${BAG_SVG}</div>`:`<div class="stack empty">空</div>`}<span class="count">${state.habDeck.length} 張</span></div>
+        <div class="pilebox"><span class="lbl">棲地抽牌袋</span>${state.habDeck.length?`<div class="stack bag"><img src="cards/bag.png" alt="棲地抽牌袋"></div>`:`<div class="stack empty">空</div>`}<span class="count">${state.habDeck.length} 張</span></div>
         <div class="pilebox"><span class="lbl">棲地棄牌堆</span>${topHab?habCard(topHab):`<div class="stack empty">空</div>`}<span class="count">${state.habDiscard.length} 張 <button class="btn ghost" style="padding:0 .6em;font-size:12px" data-act="showdiscard" ${state.habDiscard.length?'':'disabled'}>看全部</button></span></div>
         <div class="stage ${p.cpu?'cpu':''}">${p.cpu?'<div class="cpunote">電腦玩家自動進行中，請稍候…</div>':''}${stageHTML()}</div>
       </div>
       <section class="public">
         <div class="row" style="justify-content:space-between"><h2>公開生物區</h2>
-          <div class="row"><span class="muted" style="font-size:13px">生物抽牌袋剩 ${state.bioDeck.length} 張</span><button class="btn ghost" data-act="intro" style="font-size:13px;padding:.3em .9em">查看棲地介紹卡</button></div></div>
+          <div class="row"><span class="muted" style="font-size:13px"><img class="minibag" src="cards/bag.png" alt="">生物抽牌袋剩 ${state.bioDeck.length} 張</span><button class="btn ghost" data-act="intro" style="font-size:13px;padding:.3em .9em">查看棲地介紹卡</button></div></div>
         <div class="biorow">${state.publicBio.map(id=>{
           const isSel=t.selected===id;
           if(t.step==='result'&&isSel&&!t.passed) return bioCard(id,{selected:true,flipped:!flipNow}).replace('class="bio','class="bio to-flip');
