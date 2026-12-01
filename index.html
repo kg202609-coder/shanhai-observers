@@ -237,6 +237,20 @@ button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
 .seg.sm{flex-wrap:nowrap;flex:none}
 .seg.sm button{padding:.2em .8em;font-size:13px}
 .cpu-tag{font-size:11px;border:1px solid var(--muted);color:var(--muted);border-radius:4px;padding:0 4px;margin-left:4px;font-weight:500}
+/* 村長的信紙：用 border-image 切成上（羅盤、地圖）、下（海岸到溪流）與兩側邊線，中間依內容伸縮 */
+.letterwrap{container-type:inline-size;max-width:62ch}
+.letter.paper{max-width:none;background:none;box-shadow:none;border-radius:0;color:#2c2a22;
+  border-style:solid;border-color:transparent;
+  border-width:calc(235cqw/10.55) calc(45cqw/10.55) calc(311cqw/10.55);
+  border-image-source:url(cards/letter-paper.jpg);border-image-slice:235 45 311 45 fill;border-image-repeat:stretch;
+  padding:0 calc(40cqw/10.55);filter:drop-shadow(0 4px 14px rgba(22,37,44,.18))}
+.letter.paper h3{color:#1f4a3a;margin-top:calc(-30cqw/10.55)}
+.hab .enx{display:none}
+.hab.big .enx,.hab.huge .enx{display:grid;gap:4px;font-size:10.5px;line-height:1.3;text-align:left;margin-top:4px}
+.hab.big.entext,.hab.huge{grid-template-rows:auto auto auto 1fr}
+.hab.big.entext svg{width:50%}
+.hab.huge{width:min(300px,80vw);padding:16px}
+.hab.huge .code{font-size:34px}.hab.huge .nm{font-size:20px}.hab.huge .enx{font-size:15px;gap:8px}
 @media (prefers-reduced-motion:reduce){.bio-inner,.btn{transition:none}}
 </style>
 
@@ -250,16 +264,16 @@ button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
    ========================================================= */
 const HABITATS = {
   C:{zh:'沙灘與海草床', en:'Beaches & Seagrass Beds', village:'藍色海岸村', img:'cards/hab-C.jpg',
-     env:'沙灘連接海洋，淺海中生長著海草床。', words:['sea 海洋','beach 沙灘','seagrass 海草'],
+     env:'沙灘連接海洋，淺海中生長著海草床。', enLine:'Sandy beaches meet the sea. Seagrass grows in the shallow water.', words:['sea 海洋','beach 沙灘','seagrass 海草'],
      guide:'琵鷺信使', glyph:'信', quote:'我帶來了一張河口的線索！快看看，哪位居民的紀錄應該放在這裡？'},
   F:{zh:'低海拔森林與林緣', en:'Lowland Forests & Forest Edges', village:'綠色森林村', img:'cards/hab-F.jpg',
-     env:'從茂密林下走到林緣，光線逐漸變亮。', words:['forest 森林','forest edge 林緣','fern 蕨類'],
+     env:'從茂密林下走到林緣，光線逐漸變亮。', enLine:'Walk from the shady forest to the sunny forest edge.', words:['forest 森林','forest edge 林緣','fern 蕨類'],
      guide:'穿山甲偵探', glyph:'探', quote:'先別急著猜答案！看看線索，再仔細比對，才知道哪一筆紀錄最合理。'},
   M:{zh:'中高海拔森林', en:'Mid- to High-elevation Forests', village:'雲霧高山村', img:'cards/hab-M.jpg',
-     env:'雲霧穿過山稜，林中可見高大的針葉樹。', words:['mountain 山','conifer 針葉樹','mist 霧'],
+     env:'雲霧穿過山稜，林中可見高大的針葉樹。', enLine:'Mist moves over the mountains. Tall conifers grow here.', words:['mountain 山','conifer 針葉樹','mist 霧'],
      guide:'黑熊隊長', glyph:'隊', quote:'地圖雖然不見了，但只要我們一起尋找線索，一定能幫大家找回紀錄！'},
   S:{zh:'溪流與溪岸', en:'Streams & Streambanks', village:'流水溪谷村', img:'cards/hab-S.jpg',
-     env:'溪水繞過岩石，溪岸長著草木。', words:['stream 溪流','streambank 溪岸','rock 岩石'],
+     env:'溪水繞過岩石，溪岸長著草木。', enLine:'Clear water flows around rocks. Plants grow on the streambank.', words:['stream 溪流','streambank 溪岸','rock 岩石'],
      guide:'赤蛙小嚮導', glyph:'嚮', quote:'溪邊有石縫，岸邊有草叢！不同的環境線索，可能幫助我們辨認不同的動物。'}
 };
 const CREATURES = [
@@ -438,14 +452,16 @@ function endTurn(){
 function cancelNote(){ state.turn={step:'start'}; }
 
 /* ---------- render: cards ---------- */
+const enOnly=()=>state.mode==='english'&&state.phase==='turn';
 function habFace(t){
   const H=HABITATS[t]; const nm=state.mode==='english'?H.en:H.zh;
+  if(enOnly()) return `<span class="code">${t}</span>${habIcon(t)}<span class="nm">${esc(H.en)}</span><span class="enx"><span>${H.words.map(w=>esc(w.replace(/\s*[\u4e00-\u9fff].*$/,''))).join(' · ')}</span><span>${esc(H.enLine)}</span></span>`;
   return H.img?`<img src="${esc(H.img)}" alt="棲地卡 ${t} ${esc(H.zh)} ${esc(H.en)}">`:`<span class="code">${t}</span>${habIcon(t)}<span class="nm">${esc(nm)}</span>`;
 }
-function habCls(t){return `hab ${t} ${HABITATS[t].img?'img':''}`;}
+function habCls(t){return `hab ${t} ${HABITATS[t].img&&!enOnly()?'img':'entext'}`;}
 function habCard(id_or_t, cls=''){
   const t=id_or_t.length>1?habType(id_or_t):id_or_t;
-  return `<div class="${habCls(t)} ${cls}" role="img" aria-label="棲地卡 ${t} ${esc(HABITATS[t].zh)}">${habFace(t)}</div>`;
+  return `<div class="${habCls(t)} ${cls}" role="img" aria-label="棲地卡 ${t} ${esc(enOnly()?HABITATS[t].en:HABITATS[t].zh)}">${habFace(t)}</div>`;
 }
 function bioCard(id,{selectable=false,selected=false,flipped=false,free=false,cls=''}={}){
   const c=BIO[id]; const h=HABITATS[c.hab];
@@ -472,7 +488,7 @@ function render(){
     if(el){ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('flipped'))); }
   }
 }
-const LETTER_OPEN = `<div class="letter"><h3>村長的緊急求救信</h3>
+const LETTER_OPEN = `<div class="letterwrap"><div class="letter paper"><h3>村長的緊急求救信</h3>
 <p>親愛的山海觀察隊隊員：</p>
 <p>我們是住在臺灣的動物居民。昨天，一場大風把我們的生態地圖吹得四散，許多動物的生活紀錄都不見了。</p>
 <p>我們不知道哪些紀錄應該放在海岸、森林、高山或溪流，也擔心大家會因此忘記每種動物需要什麼樣的生活環境。</p>
@@ -482,7 +498,7 @@ const LETTER_OPEN = `<div class="letter"><h3>村長的緊急求救信</h3>
 <p>請記住，真正厲害的觀察員，不是每次都猜對的人，而是願意觀察、查證，並且從線索中學習的人。</p>
 <p>當所有調查結束，我們就能知道誰蒐集了最多紀錄，也希望每一位隊員都能帶走一項新的生態發現。</p>
 <p>山海觀察隊，拜託你們了！</p>
-<p class="sign">動物村村長　敬上</p></div>`;
+<p class="sign">動物村村長　敬上</p></div></div>`;
 
 function renderSetup(){
   const s=state.setup; const n=s.mode==='team'?4:s.count;
@@ -557,12 +573,12 @@ function stageHTML(){
   }
   const ht=habType(t.habitat), H=HABITATS[ht];
   const say=`<div class="say"><div class="avatar" style="background:${HCOL[ht]}">${H.glyph}</div><div class="bubble"><b>${H.guide}・${H.village}</b>${esc(H.quote)}</div></div>`;
-  const card=`<div class="row" style="align-items:flex-start;gap:14px"><button class="${habCls(ht)} big" data-act="zoom" data-t="${ht}" title="點一下放大" style="cursor:zoom-in">${habFace(ht)}</button><div style="min-width:0;flex:1"><div class="eyebrow">本次棲地線索${t.via==='note'?'（觀察筆記）':t.via==='guide'?'（圖鑑）':''}</div>
+  const card=`<div class="row" style="align-items:flex-start;gap:14px"><button class="${habCls(ht)} big" data-act="zoom" data-t="${ht}" data-en="1" title="點一下放大" style="cursor:zoom-in">${habFace(ht)}</button><div style="min-width:0;flex:1"><div class="eyebrow">本次棲地線索${t.via==='note'?'（觀察筆記）':t.via==='guide'?'（圖鑑）':''}</div>
     <h2 style="font-size:22px">${ht}　${esc(habName(ht))}</h2>
-    ${state.mode==='english'?`<div class="muted" style="font-size:13px">${esc(H.words.join('・'))}</div>`:`<div class="muted" style="font-size:14px">${esc(H.env)}</div>`}
+    ${state.mode==='english'?`<div class="muted" style="font-size:13px">英文版只看英文線索判斷。真的想不出來，可以查「棲地介紹卡」的中英對照。</div>`:`<div class="muted" style="font-size:14px">${esc(H.env)}</div>`}
     <div class="muted" style="font-size:12px;margin-top:6px">點卡片可以放大查看。</div></div></div>`;
   if(t.step==='choose'){
-    return say+card+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在下方選一張生物'}</button>
+    return (state.mode==='english'?'':say)+card+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在下方選一張生物'}</button>
       <button class="btn ghost" data-act="pass">沒有符合的動物</button></div>
       <span class="muted" style="font-size:13px">點一張生物卡選擇，再點一次就會翻面核對。</span>`;
   }
@@ -656,8 +672,9 @@ function cardModal(id){
   const c=BIO[id];
   openModal(`<div class="zoomwrap"><div style="width:min(320px,80vw)">${bioCard(id,{free:true})}</div><div><b>${c.no}　${esc(c.zh)}</b>　<span class="muted">${esc(c.en)}</span></div><span class="muted" style="font-size:13px">點卡片翻面</span></div>`);
 }
-function zoomModal(t){
+function zoomModal(t,en){
   const H=HABITATS[t];
+  if(en&&enOnly()) return openModal(`<div class="zoomwrap"><div class="${habCls(t)} huge">${habFace(t)}</div></div>`);
   openModal(`<div class="zoomwrap">${H.img?`<img src="${esc(H.img)}" alt="棲地卡 ${t} ${esc(H.zh)}">`:habCard(t,'big')}<div><b>${t}　${esc(H.zh)}</b>　<span class="muted">${esc(H.en)}</span></div></div>`);
 }
 function discardModal(){
@@ -698,7 +715,7 @@ document.addEventListener('click',e=>{
     case 'next': endTurn(); return;
     case 'intro': introModal(); return;
     case 'showdiscard': discardModal(); return;
-    case 'zoom': zoomModal(b.dataset.t); return;
+    case 'zoom': zoomModal(b.dataset.t, b.dataset.en==='1'); return;
     default: return;
   }
   render();
