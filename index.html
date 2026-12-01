@@ -267,6 +267,23 @@ button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
 .cluelist div{border-left:4px solid var(--line);padding-left:10px}
 .cluelist b{display:block}
 .cluelist span{font-size:14px}
+.netbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--paper2);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.netbar.bad{border-color:var(--bad)}
+.roomcode{font-family:var(--f-display);font-size:28px;letter-spacing:.18em;font-weight:700;line-height:1}
+.seatnet{font-size:13px;font-weight:700;color:var(--good)}
+.joinbox{max-width:440px;margin:40px auto;display:grid;gap:14px}
+.joinbox input{width:100%;font:inherit;font-size:18px;padding:.5em .8em;border:1.5px solid var(--line);border-radius:10px;background:var(--paper2);color:var(--ink)}
+.joinbox input.code{font-family:var(--f-display);font-size:28px;letter-spacing:.3em;text-transform:uppercase;text-align:center}
+.admin{display:grid;gap:16px;max-width:860px;margin:0 auto}
+.admin fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:12px;min-width:0}
+.admin legend{font-weight:700;padding:0 6px;font-family:var(--f-display);font-size:18px}
+.admin label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.admin textarea,.admin input{width:100%;font:inherit;font-size:15px;font-weight:400;padding:.45em .65em;border:1.5px solid var(--line);border-radius:8px;background:var(--paper2);color:var(--ink);resize:vertical}
+.admin textarea.changed{border-color:var(--accent)}
+.admin .fhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.admin .fhead button{font-size:12px;padding:0 .7em}
+.adminbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--paper);border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
+.adminlink{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;padding:0;margin-top:10px}
 @media (prefers-reduced-motion:reduce){.bio-inner,.btn{transition:none}}
 </style>
 
@@ -317,6 +334,44 @@ const ROLES = [
   {key:'mist', pcard:'cards/partner-M.jpg',  name:'嵐嵐', title:'高山紀錄員', color:'var(--hM)', glyph:'嵐', partner:'黑熊隊長', bio:'跟著登山社走過雲霧森林，對地形和海拔特別敏感。', line:'雲霧散開了，該我出發調查！'},
   {key:'brook', pcard:'cards/partner-S.jpg', name:'小澗', title:'溪流聆聽員', color:'var(--hS)', glyph:'澗', partner:'赤蛙小嚮導', bio:'耳朵很靈，光聽溪聲和蛙鳴就能猜出附近有誰。', line:'噓，先聽聽看……好，換我來翻線索！'}
 ];
+/* 可在管理者模式修改的文字（預設值） */
+const TEXT = {
+ "heroIntro": "強風吹散了動物村的生態地圖。你們是受邀而來的人類調查夥伴，輪流翻開棲地線索，從三位公開的居民裡找出住在那裡的動物，幫牠找回紀錄。找回最多紀錄的人，就是本次的首席生態調查員。",
+ "letterTitle": "村長的緊急求救信",
+ "letter": [
+  "親愛的山海觀察隊隊員：",
+  "我們是住在臺灣的動物居民。昨天，一場大風把我們的生態地圖吹得四散，許多動物的生活紀錄都不見了。",
+  "我們不知道哪些紀錄應該放在海岸、森林、高山或溪流，也擔心大家會因此忘記每種動物需要什麼樣的生活環境。",
+  "現在，我們需要你們的幫助！",
+  "每一次，你們都會收到一張棲地線索。請從眼前的三種動物中，找出最符合線索的居民，再翻開卡片背面確認答案。",
+  "如果找到正確的動物，就能幫牠找回一筆紀錄，讓自己的調查成果增加一分。",
+  "請記住，真正厲害的觀察員，不是每次都猜對的人，而是願意觀察、查證，並且從線索中學習的人。",
+  "當所有調查結束，我們就能知道誰蒐集了最多紀錄，也希望每一位隊員都能帶走一項新的生態發現。",
+  "山海觀察隊，拜託你們了！"
+ ],
+ "letterSign": "動物村村長　敬上",
+ "rules": [
+  "生物卡和棲地卡各放進一個抽牌袋。從生物袋抽 3 張公開。不發手牌。",
+  "輪到你：從棲地袋抽 1 張棲地卡，從公開生物中選 1 張你認為住在這裡的動物。",
+  "翻卡背核對。正確就取得該生物卡（1 分），再從生物袋抽 1 張補上；選錯或沒有符合，本次不得分。",
+  "棲地卡放進棄牌堆，換下一位。棲地袋抽完就把棄牌放回袋中。",
+  "全場 24 次行動後，或 16 張生物全部被取得時，立即結算。最高分獲勝，同分並列。"
+ ],
+ "rulesNote": "變化二：輪到你時，可改用 1 張工具代替正常抽卡。觀察筆記從棄牌堆挑 1 張棲地卡；圖鑑從棲地袋抽 3 張選 1 張，其餘放回袋中。每張工具只能用一次。",
+ "thanksTitle": "動物村的感謝信",
+ "thanks": [
+  "親愛的山海觀察隊：",
+  "謝謝你們完成這次的調查任務！",
+  "在你們的幫助下，我們找回了許多失散的生活紀錄。黑熊隊長終於能重新整理森林資料，琵鷺信使也把海岸村的消息送回來了，溪谷村的居民更不必再擔心自己的紀錄消失。",
+  "你們當中，蒐集最多動物紀錄的隊員，將獲得本次的『首席生態調查員』稱號！",
+  "不過，我們還有一件重要的事想告訴你們。",
+  "這次你們找回的是地圖上的紀錄，但在真實的臺灣，每一種動物都需要合適的環境才能生活。當森林、海岸、溪流或其他棲地受到破壞時，動物也可能受到影響。",
+  "希望你們離開動物村後，仍然記得今天認識的居民。下次走進大自然時，請保持觀察、尊重野生動物，也不要任意干擾牠們的生活。",
+  "因為真正的山海觀察隊，不只會找到動物，更會懂得尊重每一個生命。",
+  "謝謝你們，讓動物村再次充滿生機！"
+ ],
+ "thanksSign": "動物村全體居民"
+};
 const CPU_LEVELS = {easy:{zh:'新手',know:.35}, normal:{zh:'普通',know:.65}, hard:{zh:'厲害',know:.95}};
 const BAG_SVG = `<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M22 30c-12 14-16 34-12 50 3 11 14 16 30 16s27-5 30-16c4-16 0-36-12-50z" fill="var(--card-back)"/><path d="M24 30h32l-4-8H28z" fill="var(--card-back2)"/><path d="M26 26c6 4 22 4 28 0" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><text x="40" y="70" text-anchor="middle" font-size="16" fill="#e9f1f2" font-family="LXGW WenKai TC,serif">山海</text></svg>`;
 const HAB_PER_TYPE = 5;   // 四類各五張，共 20 張
@@ -369,7 +424,7 @@ function newGame(){
   const n = mode==='team'?4:count;
   let players = Array.from({length:n},(_,i)=>{const cpu=!!(state.setup.cpu||[])[i]; const kp=CPU_LEVELS[state.setup.level||'normal'].know;
     return {name:cpu?ROLES[roles[i]].name:((names[i]||'').trim()||ROLES[roles[i]].name),role:roles[i],cpu,
-      know:cpu?Object.fromEntries(CREATURES.map(c=>[c.id,Math.random()<kp?c.hab:null])):null,cards:[],tools:[],used:[],peek:state.setup.beginner?1:0};});
+      know:cpu?Object.fromEntries(CREATURES.map(c=>[c.id,Math.random()<kp?c.hab:null])):null,cards:[],tools:[],used:[],peek:state.setup.beginner?1:0,owner:net.role==='host'?(state.setup.owner[i]||'host'):undefined};});
   if(mode==='team') players.forEach((p,i)=>{p.team=i%2===0?'A':'B'; p.seat=(i%2===0?'A':'B')+(i<2?1:2);});
   if(mode==='tools'){
     if(n===2){players.forEach(p=>p.tools=['note','guide']);}
@@ -500,27 +555,21 @@ function bioCard(id,{selectable=false,selected=false,flipped=false,free=false,cl
 /* ---------- render: screens ---------- */
 function render(){
   const app=$('#app');
-  if(state.phase==='setup') app.innerHTML=renderSetup();
+  if(state.phase==='admin') app.innerHTML=renderAdmin();
+  else if(state.phase==='join') app.innerHTML=renderJoin();
+  else if(state.phase==='setup'&&net.role==='guest') app.innerHTML=renderLobby();
+  else if(state.phase==='setup') app.innerHTML=renderSetup();
   else if(state.phase==='turn') app.innerHTML=renderGame();
   else app.innerHTML=renderEnd();
   setTimeout(scheduleCpu,0);
+  if(net.role==='host') hostSync();
   if(flipNow){
     flipNow=false;
     const el=app.querySelector('.bio.to-flip');
     if(el){ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('flipped'))); }
   }
 }
-const LETTER_OPEN = `<div class="letterwrap"><div class="letter paper"><h3>村長的緊急求救信</h3>
-<p>親愛的山海觀察隊隊員：</p>
-<p>我們是住在臺灣的動物居民。昨天，一場大風把我們的生態地圖吹得四散，許多動物的生活紀錄都不見了。</p>
-<p>我們不知道哪些紀錄應該放在海岸、森林、高山或溪流，也擔心大家會因此忘記每種動物需要什麼樣的生活環境。</p>
-<p>現在，我們需要你們的幫助！</p>
-<p>每一次，你們都會收到一張棲地線索。請從眼前的三種動物中，找出最符合線索的居民，再翻開卡片背面確認答案。</p>
-<p>如果找到正確的動物，就能幫牠找回一筆紀錄，讓自己的調查成果增加一分。</p>
-<p>請記住，真正厲害的觀察員，不是每次都猜對的人，而是願意觀察、查證，並且從線索中學習的人。</p>
-<p>當所有調查結束，我們就能知道誰蒐集了最多紀錄，也希望每一位隊員都能帶走一項新的生態發現。</p>
-<p>山海觀察隊，拜託你們了！</p>
-<p class="sign">動物村村長　敬上</p></div></div>`;
+function letterHTML(){ return `<div class="letterwrap"><div class="letter paper"><h3>${esc(TEXT.letterTitle)}</h3>${TEXT.letter.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sign">${esc(TEXT.letterSign)}</p></div></div>`; }
 
 function renderSetup(){
   const s=state.setup; const n=s.mode==='team'?4:s.count;
@@ -531,19 +580,25 @@ function renderSetup(){
       <h1>山海觀察隊</h1>
       <div class="sub">動物村的求救信</div>
       <div class="strip">${'CFMS'.split('').map(t=>`<span style="background:${HCOL[t]}"></span>`).join('')}</div>
-      <p class="muted" style="max-width:52ch">強風吹散了動物村的生態地圖。你們是受邀而來的人類調查夥伴，輪流翻開棲地線索，從三位公開的居民裡找出住在那裡的動物，幫牠找回紀錄。找回最多紀錄的人，就是本次的首席生態調查員。</p>
+      <p class="muted" style="max-width:52ch">${esc(TEXT.heroIntro)}</p>
       <div class="panel" style="margin-top:18px">
         <div class="field"><span class="lbl">玩家人數</span>
           <div class="seg">${[2,3,4].map(k=>`<button data-act="count" data-n="${k}" aria-pressed="${n===k}" ${s.mode==='team'&&k!==4?'disabled':''}>${k} 人</button>`).join('')}</div>
           <span class="muted" style="font-size:13px">全場共 ${TOTAL_ACTIONS} 次，每人 ${per} 次。大家輪流用同一台裝置操作。</span>
+        </div>
+        <div class="field"><span class="lbl">連線方式</span>
+          <div class="seg"><button data-act="netmode" data-v="local" aria-pressed="${net.role!=='host'}">同一台輪流</button><button data-act="netmode" data-v="host" aria-pressed="${net.role==='host'}">開房間（多台裝置）</button><button data-act="joinscreen">加入別人的房間</button></div>
+          ${net.role==='host'?(net.code?`<div class="netbar"><span>房間代碼</span><span class="roomcode">${net.code}</span><span class="muted" style="font-size:13px">請其他玩家打開同一個網址，按「加入別人的房間」輸入這 4 個字。</span></div>`:`<div class="netbar">${esc(net.status||'正在開房間…')}</div>`):''}
+          ${net.role==='host'?'<span class="muted" style="font-size:13px">你是房主，坐第 1 位。有人加入就依序坐進後面的座位；沒人加入的座位可以設成電腦，或在你這台輪流操作。</span>':''}
         </div>
         <div class="field"><span class="lbl">觀察員</span>
           <div class="roles">${Array.from({length:n},(_,i)=>{const r=ROLES[s.roles[i]];return `<div class="rolecard" style="--rc:${r.color}">
             <button class="avatar big" data-act="role" data-i="${i}" title="換一個角色" style="background:${r.color}">${r.glyph}</button>
             <div class="rinfo"><div class="rt">${s.mode==='team'?`<span class="team-tag">${['A1','B1','A2','B2'][i]}</span>`:''}${r.title}・${r.name}<span class="muted">　夥伴：${r.partner}</span></div>
             <div class="rb muted">${r.bio}</div>
-            <div class="row" style="gap:8px;flex-wrap:nowrap"><div class="seg sm"><button data-act="cpu" data-i="${i}" data-v="0" aria-pressed="${!s.cpu[i]}">真人</button><button data-act="cpu" data-i="${i}" data-v="1" aria-pressed="${!!s.cpu[i]}">電腦</button></div>
-            ${s.cpu[i]?`<span class="muted" style="font-size:13px">由電腦扮演${r.name}</span>`:`<input id="name${i}" data-name="${i}" value="${esc(s.names[i])}" maxlength="10" aria-label="第 ${i+1} 位玩家名字" placeholder="玩家名字（留空就叫${r.name}）">`}</div></div></div>`}).join('')}</div>
+            ${remoteSeat(i)?`<div class="seatnet">● 已連線：${esc(s.names[i])}</div>`:''}
+            <div class="row" style="gap:8px;flex-wrap:nowrap;${remoteSeat(i)?'display:none':''}"><div class="seg sm"><button data-act="cpu" data-i="${i}" data-v="0" aria-pressed="${!s.cpu[i]}">真人</button><button data-act="cpu" data-i="${i}" data-v="1" aria-pressed="${!!s.cpu[i]}">電腦</button></div>
+            ${s.cpu[i]?`<span class="muted" style="font-size:13px">由電腦扮演${r.name}</span>`:`<input id="name${i}" data-name="${i}" value="${esc(s.names[i])}" maxlength="10" aria-label="第 ${i+1} 位玩家名字" placeholder="${net.role==='host'&&i===0?'你的名字（房主）':net.role==='host'?'等待加入，或在這台輪流':'玩家名字（留空就叫'+r.name+'）'}">`}</div></div></div>`}).join('')}</div>
           ${s.cpu.slice(0,n).some(Boolean)?`<div class="row" style="gap:8px"><span style="font-size:14px">電腦程度</span><div class="seg sm">${Object.entries(CPU_LEVELS).map(([k,v])=>`<button data-act="level" data-l="${k}" aria-pressed="${s.level===k}">${v.zh}</button>`).join('')}</div></div>`:''}
           <span class="muted" style="font-size:13px">人數不夠時，把座位切成「電腦」就能一起玩。至少要有一位真人。</span>
           <span class="muted" style="font-size:13px">點頭像可以換角色。角色只是故事設定，不影響規則。</span>
@@ -558,18 +613,13 @@ function renderSetup(){
         </div>
         <button class="btn primary" data-act="start" style="font-size:17px;padding:.6em 1.6em">出發調查</button>
         <details class="rules"><summary>規則摘要</summary>
-          <ol>
-            <li>生物卡和棲地卡各放進一個抽牌袋。從生物袋抽 3 張公開。不發手牌。</li>
-            <li>輪到你：從棲地袋抽 1 張棲地卡，從公開生物中選 1 張你認為住在這裡的動物。</li>
-            <li>翻卡背核對。正確就取得該生物卡（1 分），再從生物袋抽 1 張補上；選錯或沒有符合，本次不得分。</li>
-            <li>棲地卡放進棄牌堆，換下一位。棲地袋抽完就把棄牌放回袋中。</li>
-            <li>全場 24 次行動後，或 16 張生物全部被取得時，立即結算。最高分獲勝，同分並列。</li>
-          </ol>
-          <p class="muted">變化二：輪到你時，可改用 1 張工具代替正常抽卡。觀察筆記從棄牌堆挑 1 張棲地卡；圖鑑從棲地袋抽 3 張選 1 張，其餘放回袋中。每張工具只能用一次。</p>
+          <ol>${TEXT.rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+          <p class="muted">${esc(TEXT.rulesNote)}</p>
         </details>
+        <button class="adminlink" data-act="admin">管理者模式（修改文字）</button>
       </div>
     </div>
-    <div>${LETTER_OPEN}</div>
+    <div>${letterHTML()}</div>
   </div>`;
 }
 
@@ -625,7 +675,7 @@ function renderGame(){
   const topHab=state.habDiscard[state.habDiscard.length-1];
   const teamScores=state.mode==='team'?{A:0,B:0}:null;
   if(teamScores) state.players.forEach(x=>teamScores[x.team]+=x.cards.length);
-  return `<div class="topbar"><div><h1>山海觀察隊</h1><span class="muted" style="font-size:13px">${VARIANTS[state.mode].zh}</span></div>
+  return netBar()+`<div class="topbar"><div><h1>山海觀察隊</h1><span class="muted" style="font-size:13px">${VARIANTS[state.mode].zh}</span></div>
     <div style="text-align:right"><div class="counter">第 ${Math.min(done+1,TOTAL_ACTIONS)} / ${TOTAL_ACTIONS} 次調查</div>
     <div class="meter" aria-hidden="true">${Array.from({length:TOTAL_ACTIONS},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('')}</div></div></div>
   <div class="game">
@@ -644,7 +694,7 @@ function renderGame(){
       <div class="piles">
         <div class="pilebox"><span class="lbl">棲地抽牌袋</span>${state.habDeck.length?`<div class="stack bag"><img src="cards/bag.png" alt="棲地抽牌袋"></div>`:`<div class="stack empty">空</div>`}<span class="count">${state.habDeck.length} 張</span></div>
         <div class="pilebox"><span class="lbl">棲地棄牌堆</span>${topHab?habCard(topHab):`<div class="stack empty">空</div>`}<span class="count">${state.habDiscard.length} 張 <button class="btn ghost" style="padding:0 .6em;font-size:12px" data-act="showdiscard" ${state.habDiscard.length?'':'disabled'}>看全部</button></span></div>
-        <div class="stage ${p.cpu?'cpu':''}">${p.cpu?'<div class="cpunote">電腦玩家自動進行中，請稍候…</div>':''}${stageHTML()}</div>
+        <div class="stage ${canAct()?'':'cpu'}">${p.cpu?'<div class="cpunote">電腦玩家自動進行中，請稍候…</div>':!canAct()?`<div class="cpunote">等 ${esc(p.name)} 在自己的裝置上操作…</div>`:''}${stageHTML()}</div>
       </div>
     </div>
     <aside class="side">
@@ -657,7 +707,7 @@ function renderGame(){
         ${state.mode==='tools'?`<div class="chips">${x.tools.map(k=>`<button class="chip tool" data-act="viewtool" data-k="${k}">${TOOLS[k].zh}</button>`).join('')}${x.used.map(k=>`<span class="chip used">${TOOLS[k].zh}</span>`).join('')}</div>`:''}
         ${x.cards.length?`<div class="chips">${x.cards.map(id=>`<button class="chip" data-act="viewcard" data-id="${id}" title="看卡片">${esc(BIO[id].zh)}</button>`).join('')}</div>`:''}</div>`;}).join('')}
       <div class="log"><b>調查紀錄</b><ol>${state.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
-      <button class="btn ghost" data-act="quit" style="justify-self:start;font-size:13px">結束這局，回到設定</button>
+      <button class="btn ghost" data-act="quit" style="justify-self:start;font-size:13px">${net.role==='guest'?'離開房間':'結束這局，回到設定'}</button>
     </aside>
   </div>`;
 }
@@ -675,20 +725,12 @@ function renderEnd(){
   }
   const map='CFMS'.split('').map(t=>`<div class="col ${t}"><b>${t}　${HABITATS[t].village}・${HABITATS[t].zh}</b><div class="minirow">${CREATURES.filter(c=>c.hab===t).map(c=>bioCard(c.id,{free:true})).join('')}</div></div>`).join('');
   return `<div class="topbar"><div><h1>調查結束</h1><span class="muted" style="font-size:13px">${VARIANTS[state.mode].zh}・共進行 ${state.actionsDone} 次調查，找回 ${taken()} / ${CREATURES.length} 筆紀錄</span></div>
-    <div class="row"><button class="btn primary" data-act="again">同樣設定再玩一局</button><button class="btn" data-act="quit">回到設定</button></div></div>
+    <div class="row">${net.role==='guest'?'<span class="muted">等房主決定要不要再玩一局。</span><button class="btn" data-act="quit">離開房間</button>':'<button class="btn primary" data-act="again">同樣設定再玩一局</button><button class="btn" data-act="quit">回到設定</button>'}</div></div>
   <div class="ending"><div><div class="rank">${rows}</div>
     <h2 style="margin-top:22px;font-size:20px">動物村生態地圖</h2>
     <p class="muted" style="font-size:13px;margin:4px 0 0">點卡片可以翻面看英文名稱與棲地。遊戲採用各動物的「代表棲地」，不代表牠們只能生活在這個環境。</p>
     <div class="map">${map}</div></div>
-  <div class="letter"><h3>動物村的感謝信</h3>
-<p>親愛的山海觀察隊：</p><p>謝謝你們完成這次的調查任務！</p>
-<p>在你們的幫助下，我們找回了許多失散的生活紀錄。黑熊隊長終於能重新整理森林資料，琵鷺信使也把海岸村的消息送回來了，溪谷村的居民更不必再擔心自己的紀錄消失。</p>
-<p>你們當中，蒐集最多動物紀錄的隊員，將獲得本次的『首席生態調查員』稱號！</p>
-<p>不過，我們還有一件重要的事想告訴你們。</p>
-<p>這次你們找回的是地圖上的紀錄，但在真實的臺灣，每一種動物都需要合適的環境才能生活。當森林、海岸、溪流或其他棲地受到破壞時，動物也可能受到影響。</p>
-<p>希望你們離開動物村後，仍然記得今天認識的居民。下次走進大自然時，請保持觀察、尊重野生動物，也不要任意干擾牠們的生活。</p>
-<p>因為真正的山海觀察隊，不只會找到動物，更會懂得尊重每一個生命。</p>
-<p>謝謝你們，讓動物村再次充滿生機！</p><p class="sign">動物村全體居民</p></div></div>`;
+  <div class="letter"><h3>${esc(TEXT.thanksTitle)}</h3>${TEXT.thanks.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sign">${esc(TEXT.thanksSign)}</p></div></div>`;
 }
 
 /* ---------- modals ---------- */
@@ -717,36 +759,37 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act;
   if(a==='closemodal'){ if(e.target===b||b.tagName==='BUTTON') $('#modal-root').innerHTML=''; return; }
   if(b.disabled) return;
-  if(state.phase==='turn' && cp().cpu && ['peek','draw','note','notepick','cancel','guide','guidepick','swap','guideok','select','check','pass','next'].includes(a)) return;
+  if(state.phase==='turn' && GAME_ACTS.includes(a)){
+    if(!canAct()) return;
+    if(net.role==='guest'){ net.conn&&net.conn.send({t:'act',a,ds:{...b.dataset}}); return; }
+    const res=applyAct(a,b.dataset); render(); if(res&&res.peek) peekModal(res.peek); return;
+  }
+  if(net.role==='guest'&&['again','start'].includes(a)) return;
   switch(a){
+    case 'netmode': if(b.dataset.v==='host') hostRoom(); else closeRoom(); break;
+    case 'joinscreen': closeRoom(); state={phase:'join',setup:state.setup,join:{code:'',name:'',status:''}}; break;
+    case 'joinroom': joinRoom(); break;
+    case 'admin': closeRoom(); state={phase:'admin',setup:state.setup,admin:{status:'',token:adminToken()}}; break;
+    case 'adminexit': state={phase:'setup',setup:state.setup}; break;
+    case 'admintoken': { const v=($('#admintok')||{}).value||''; setAdminToken(v.trim()); state.admin.token=v.trim(); checkToken(); return; }
+    case 'adminforget': setAdminToken(''); state.admin.token=''; state.admin.ok=false; state.admin.status='已從這台裝置移除金鑰。'; break;
+    case 'adminsave': saveTexts(); return;
+    case 'resetfield': setPath(b.dataset.k, JSON.parse(JSON.stringify(getPath(b.dataset.k,DEFAULTS)))); state.admin.dirty=true; break;
+    case 'resetall': EDIT_KEYS().forEach(k=>setPath(k,JSON.parse(JSON.stringify(getPath(k,DEFAULTS))))); state.admin.dirty=true; state.admin.status='已全部改回預設文字，按「儲存到 GitHub」才會生效。'; break;
     case 'count': state.setup.count=+b.dataset.n; break;
     case 'role': cycleRole(+b.dataset.i); break;
     case 'cpu': { const i=+b.dataset.i, v=b.dataset.v==='1'; const n=state.setup.mode==='team'?4:state.setup.count;
       const c=state.setup.cpu.slice(); c[i]=v; if(c.slice(0,n).every(Boolean)) break; state.setup.cpu=c; break; }
     case 'level': state.setup.level=b.dataset.l; break;
     case 'beginner': state.setup.beginner=b.dataset.v==='1'; break;
-    case 'peek': if(state.turn.step==='choose'&&cp().peek>0) state.turn.peekMode=!state.turn.peekMode; break;
     case 'mode': state.setup.mode=b.dataset.m; if(b.dataset.m==='team') state.setup.count=4; break;
     case 'start': newGame(); return;
     case 'again': newGame(); return;
-    case 'quit': state={phase:'setup',setup:state.setup}; break;
-    case 'draw': drawHabitat(); break;
-    case 'note': startNote(); break;
-    case 'notepick': pickNote(b.dataset.t); break;
-    case 'cancel': cancelNote(); break;
-    case 'guide': startGuide(); break;
-    case 'guidepick': pickGuide(+b.dataset.i); break;
-    case 'swap': state.turn.rest.reverse(); break;
-    case 'guideok': confirmGuide(); break;
-    case 'select': if(state.turn.step==='choose'&&state.turn.peekMode){ doPeek(b.dataset.id); render(); peekModal(b.dataset.id); return; }
-      if(state.turn.step==='choose'&&state.turn.selected===b.dataset.id){ check(); break; } selectBio(b.dataset.id); break;
+    case 'quit': if(net.role==='guest'){ leaveRoom(); break; } state={phase:'setup',setup:state.setup}; break;
     case 'flipfree': b.classList.toggle('flipped'); return;
     case 'viewcard': cardModal(b.dataset.id); return;
     case 'viewpartner': openModal(`<div class="zoomwrap"><img src="${esc(ROLES[+b.dataset.r].pcard)}" alt="請教夥伴卡"></div>`); return;
     case 'viewtool': openModal(`<div class="zoomwrap"><img src="${TOOLS[b.dataset.k].img}" alt="${TOOLS[b.dataset.k].zh}工具卡"></div>`); return;
-    case 'check': check(); break;
-    case 'pass': pass(); break;
-    case 'next': endTurn(); return;
     case 'intro': introModal(); return;
     case 'showdiscard': discardModal(); return;
     case 'zoom': zoomModal(b.dataset.t, b.dataset.en==='1'); return;
@@ -754,15 +797,39 @@ document.addEventListener('click',e=>{
   }
   render();
 });
+const GAME_ACTS=['peek','draw','note','notepick','cancel','guide','guidepick','swap','guideok','select','check','pass','next'];
+function applyAct(a,ds){
+  const t=state.turn;
+  switch(a){
+    case 'peek': if(t.step==='choose'&&cp().peek>0) t.peekMode=!t.peekMode; break;
+    case 'draw': if(t.step==='start') drawHabitat(); break;
+    case 'note': if(t.step==='start'&&cp().tools.includes('note')) startNote(); break;
+    case 'notepick': if(t.step==='note') pickNote(ds.t); break;
+    case 'cancel': cancelNote(); break;
+    case 'guide': if(t.step==='start'&&cp().tools.includes('guide')) startGuide(); break;
+    case 'guidepick': if(t.step==='guide') pickGuide(+ds.i); break;
+    case 'swap': if(t.rest) t.rest.reverse(); break;
+    case 'guideok': if(t.step==='guide'&&t.chosen) confirmGuide(); break;
+    case 'select': if(t.step!=='choose'||!state.publicBio.includes(ds.id)) break;
+      if(t.peekMode){ doPeek(ds.id); return {peek:ds.id}; }
+      if(t.selected===ds.id){ check(); break; } selectBio(ds.id); break;
+    case 'check': if(t.step==='choose'&&t.selected) check(); break;
+    case 'pass': if(t.step==='choose') pass(); break;
+    case 'next': if(t.step==='result'){ endTurn(); return {rendered:true}; } break;
+  }
+}
 function cycleRole(i){const r=state.setup.roles; const n=state.setup.mode==='team'?4:state.setup.count; const next=(r[i]+1)%ROLES.length; const j=r.indexOf(next); if(j>=0&&j<n){r[j]=r[i];} else if(j>=0){r[j]=r[i];} r[i]=next;}
-document.addEventListener('input',e=>{ const i=e.target.dataset.name; if(i!==undefined) state.setup.names[+i]=e.target.value; });
+document.addEventListener('input',e=>{ const i=e.target.dataset.name; if(i!==undefined) state.setup.names[+i]=e.target.value;
+  const ek=e.target.dataset.edit; if(ek){ const f=FIELD_BY_KEY[ek]; setPath(ek, f.lines?e.target.value.split('\n').map(x=>x.trim()).filter(Boolean):e.target.value); e.target.classList.toggle('changed',JSON.stringify(getPath(ek))!==JSON.stringify(getPath(ek,DEFAULTS))); if(state.admin) state.admin.dirty=true; const st=$('#adminstate'); if(st) st.textContent='有修改還沒儲存'; return; }
+  const j=e.target.dataset.join; if(j&&state.join) state.join[j]=j==='code'?e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''):e.target.value; });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.join) joinRoom(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('#modal-root').innerHTML=''; });
 
 /* ---------- computer players ---------- */
 let cpuTimer=null, cpuSeq=0;
 function scheduleCpu(){
   clearTimeout(cpuTimer);
-  if(state.phase!=='turn'||!cp().cpu) return;
+  if(state.phase!=='turn'||!cp().cpu||net.role==='guest') return;
   const my=++cpuSeq; const d=state.turn.step==='result'?1900:state.turn.step==='choose'&&state.turn.selected?900:1100;
   cpuTimer=setTimeout(()=>{ if(my===cpuSeq) cpuStep(); }, d*(window.__cpuSpeed||1));
 }
@@ -796,13 +863,222 @@ function cpuStep(){
   if(t.step==='result'){ endTurn(); return; }
 }
 
+/* ---------- online：房間代碼連線（房主主控，其他人只送出操作） ---------- */
+const PEER_SRC='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const ROOM_PREFIX='shanhai-observers-room-';
+let net={role:null};
+function loadPeer(){ return window.Peer?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PEER_SRC;sc.onload=res;sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc);}); }
+function newCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join('');}
+const myId=()=>net.peer&&net.peer.id;
+function canAct(){ if(state.phase!=='turn') return false; const p=cp(); if(p.cpu) return false;
+  if(net.role==='host') return !p.owner||p.owner==='host';
+  if(net.role==='guest') return p.owner===myId();
+  return true; }
+function remoteSeat(i){ const o=(state.setup.owner||[])[i]; return net.role==='host'&&o&&o!=='host'; }
+function netBar(){
+  if(!net.role) return '';
+  if(net.role==='host'){ const n=Object.keys(net.conns||{}).length; return `<div class="netbar" style="margin-bottom:12px"><span>房主・房間 <b>${net.code||'…'}</b></span><span class="muted">${n} 台裝置連線中</span></div>`; }
+  const me=state.players&&state.players.find(p=>p.owner===myId());
+  return `<div class="netbar ${net.status==='lost'?'bad':''}" style="margin-bottom:12px"><span>房間 <b>${net.code}</b></span>${me?`<span>你是 <b>${esc(me.name)}</b>（${ROLES[me.role].title}）</span>`:''}${net.status==='lost'?'<span>與房主的連線中斷了。</span><button class="btn" data-act="joinroom">重新連線</button>':''}</div>`;
+}
+function hostRoom(tries=0){
+  if(net.role==='host') return;
+  closeRoom();
+  const su=state.setup; su.owner=['host',null,null,null]; su.cpu=su.cpu.map((v,i)=>i===0?false:v);
+  net={role:'host',code:'',conns:{},status:'正在開房間…'}; render();
+  loadPeer().then(()=>{
+    const code=newCode(); const peer=new Peer(ROOM_PREFIX+code); net.peer=peer;
+    peer.on('open',()=>{ if(net.peer!==peer) return; net.code=code; net.status=''; render(); });
+    peer.on('connection',conn=>{
+      conn.on('data',d=>hostRecv(conn,d));
+      conn.on('close',()=>hostDrop(conn));
+      conn.on('error',()=>hostDrop(conn));
+    });
+    peer.on('error',e=>{ if(net.peer!==peer) return;
+      if(e&&e.type==='unavailable-id'&&tries<3){ peer.destroy(); net={role:null}; return hostRoom(tries+1); }
+      net.status='開房間失敗（'+((e&&e.type)||'連線錯誤')+'）。請確認有網路，或稍後再試。'; render(); });
+  }).catch(()=>{ net.status='連線元件載入失敗，請確認有網路。'; render(); });
+}
+function closeRoom(){
+  if(net.role==='host'){ Object.values(net.conns||{}).forEach(c=>{try{c.send({t:'closed'});}catch(e){}}); setTimeout(()=>{},0); }
+  if(net.peer) { const pr=net.peer; setTimeout(()=>{try{pr.destroy();}catch(e){}},300); }
+  if(net.role==='host'&&state.setup){ state.setup.owner=['host',null,null,null]; }
+  net={role:null};
+}
+function seatOf(conn){ return state.phase==='setup'?state.setup.owner.indexOf(conn.peer):-1; }
+function hostRecv(conn,d){
+  if(!d||typeof d!=='object') return;
+  if(d.t==='hello'){
+    const name=String(d.name||'').trim().slice(0,10)||'玩家';
+    const su=state.setup;
+    if(state.phase==='setup'){
+      let i=su.owner.indexOf(conn.peer);
+      if(i<0){ i=[1,2,3].find(k=>!su.owner[k]&&(k>=su.count||(!su.cpu[k]&&!(su.names[k]||'').trim()))); if(i===undefined) i=[1,2,3].find(k=>!su.owner[k]); }
+      if(i===undefined){ conn.send({t:'full'}); setTimeout(()=>conn.close(),300); return; }
+      su.owner[i]=conn.peer; su.names[i]=name; su.cpu[i]=false; if(su.count<i+1) su.count=i+1;
+      net.conns[conn.peer]=conn; render(); return;
+    }
+    // 遊戲中：同名的斷線玩家可以接回座位
+    const p=state.players&&state.players.find(x=>x.netGone&&x.name===name);
+    if(!p){ conn.send({t:'full',why:'started'}); setTimeout(()=>conn.close(),300); return; }
+    p.owner=conn.peer; p.netGone=false; p.cpu=false; net.conns[conn.peer]=conn;
+    addLog(`${p.name} 重新連線，回到座位。`); render(); return;
+  }
+  if(d.t==='act'){
+    if(state.phase!=='turn'||!GAME_ACTS.includes(d.a)) return;
+    const p=cp(); if(p.cpu||p.owner!==conn.peer) return;
+    const ds={}; ['id','t','i'].forEach(k=>{ if(d.ds&&d.ds[k]!=null) ds[k]=String(d.ds[k]); });
+    const res=applyAct(d.a,ds); render();
+    if(res&&res.peek) conn.send({t:'peek',id:res.peek});
+  }
+}
+function hostDrop(conn){
+  if(net.role!=='host'||!net.conns[conn.peer]) return;
+  delete net.conns[conn.peer];
+  if(state.phase==='setup'){ const i=state.setup.owner.indexOf(conn.peer); if(i>0){ state.setup.owner[i]=null; state.setup.names[i]=''; } }
+  else if(state.players){ const p=state.players.find(x=>x.owner===conn.peer);
+    if(p){ p.netGone=true; p.cpu=true; if(!p.know){ const kp=CPU_LEVELS[state.setup.level||'normal'].know; p.know=Object.fromEntries(CREATURES.map(c=>[c.id,Math.random()<kp?c.hab:null])); }
+      addLog(`${p.name} 斷線了，先由電腦代打。用同樣的名字重新加入就能接回。`); } }
+  render();
+}
+let syncQueued=false;
+function hostSync(){ if(syncQueued) return; syncQueued=true; queueMicrotask(()=>{ syncQueued=false;
+  const msg={t:'state',state:JSON.parse(JSON.stringify(state))};
+  Object.values(net.conns||{}).forEach(c=>{ try{ c.send(msg); }catch(e){} }); }); }
+function renderJoin(){
+  const j=state.join;
+  return `<div class="joinbox panel"><h2>加入別人的房間</h2>
+    <label class="field"><span class="lbl">房間代碼</span><input class="code" data-join="code" value="${esc(j.code)}" maxlength="4" autocomplete="off" inputmode="latin" placeholder="ABCD"></label>
+    <label class="field"><span class="lbl">你的名字</span><input data-join="name" value="${esc(j.name)}" maxlength="10" placeholder="例如：小明"></label>
+    ${j.status?`<div class="netbar ${j.bad?'bad':''}">${esc(j.status)}</div>`:''}
+    <div class="row"><button class="btn primary" data-act="joinroom">加入</button><button class="btn ghost" data-act="quit">回首頁</button></div>
+    <span class="muted" style="font-size:13px">名字請用和上次一樣的，斷線後才能接回原本的座位。</span></div>`;
+}
+function renderLobby(){
+  const su=state.setup, n=su.count, me=su.owner.indexOf(myId());
+  return netBar()+`<div class="joinbox panel"><h2>已加入房間 ${net.code}</h2>
+    <div class="roles">${Array.from({length:n},(_,i)=>{const r=ROLES[su.roles[i]];const o=su.owner[i];
+      return `<div class="rolecard" style="--rc:${r.color}"><div class="avatar big" style="background:${r.color}">${r.glyph}</div><div class="rinfo"><div class="rt">${r.title}・${esc((su.names[i]||'').trim()||r.name)}${i===me?'（你）':''}</div>
+      <div class="rb muted">${o==='host'?'房主':o?'已連線':su.cpu[i]?'電腦':'在房主的裝置上'}</div></div></div>`;}).join('')}</div>
+    <div class="muted">玩法：${VARIANTS[su.mode].zh}${su.beginner?'・新手輔助開啟':''}</div>
+    <div class="netbar">等房主按「出發調查」…</div>
+    <button class="btn ghost" data-act="quit" style="justify-self:start">離開房間</button></div>`;
+}
+function joinRoom(){
+  if(state.phase!=='join'){ // 遊戲中重新連線
+    const code=net.code, name=net.name; leavePeer(); state={phase:'join',setup:state.setup,join:{code,name,status:''}};
+  }
+  const j=state.join; if(j.code.length!==4){ j.status='請輸入 4 個字的房間代碼。'; j.bad=true; return render(); }
+  if(!j.name.trim()){ j.status='請輸入你的名字。'; j.bad=true; return render(); }
+  j.status='連線中…'; j.bad=false; render();
+  loadPeer().then(()=>{
+    leavePeer();
+    const peer=new Peer(); net={role:'guest',code:j.code,name:j.name.trim(),peer,status:'connecting'};
+    const fail=msg=>{ if(net.peer!==peer) return; leavePeer(); if(state.phase!=='join') state={phase:'join',setup:state.setup,join:{code:j.code,name:j.name,status:''}}; state.join.status=msg; state.join.bad=true; render(); };
+    const timer=setTimeout(()=>fail('找不到這個房間。請確認代碼，或請房主再開一次。'),12000);
+    peer.on('open',()=>{
+      const conn=peer.connect(ROOM_PREFIX+j.code,{reliable:true}); net.conn=conn;
+      conn.on('open',()=>{ clearTimeout(timer); net.status='ok'; conn.send({t:'hello',name:net.name}); });
+      conn.on('data',d=>guestRecv(d));
+      conn.on('close',()=>{ if(net.conn!==conn) return; if(net.status==='ok'&&state.phase!=='join'){ net.status='lost'; render(); } });
+    });
+    peer.on('error',e=>{ clearTimeout(timer); if(e&&e.type==='peer-unavailable') fail('找不到這個房間。請確認代碼，或請房主再開一次。'); else if(net.status==='ok'){ net.status='lost'; render(); } else fail('連線失敗，請確認有網路。'); });
+  }).catch(()=>{ j.status='連線元件載入失敗，請確認有網路。'; j.bad=true; render(); });
+}
+function leavePeer(){ if(net.peer){ const pr=net.peer; try{pr.destroy();}catch(e){} } net={role:null}; }
+function leaveRoom(){ const su=state.setup; leavePeer(); state={phase:'setup',setup:su}; }
+function guestRecv(d){
+  if(!d||typeof d!=='object') return;
+  if(d.t==='state'){
+    const old=state; state=d.state; if(!state.setup.owner) state.setup.owner=[];
+    if(old.phase==='turn'&&state.phase==='turn'&&old.turn&&old.turn.step!=='result'&&state.turn.step==='result'&&!state.turn.passed) flipNow=true;
+    if(old.phase==='join') $('#modal-root').innerHTML='';
+    render(); return;
+  }
+  if(d.t==='peek'){ peekModal(d.id); return; }
+  if(d.t==='full'){ const name=net.name, code=net.code; leavePeer(); state={phase:'join',setup:state.setup||{},join:{code,name,bad:true,status:d.why==='started'?'這個房間已經開始玩了。斷線的玩家請用原本的名字加入。':'這個房間的座位滿了。'}}; render(); return; }
+  if(d.t==='closed'){ const su=state.setup; leavePeer(); state={phase:'join',setup:su,join:{code:'',name:'',status:'房主關閉了房間。',bad:true}}; render(); }
+}
+
+/* ---------- 管理者模式：文字存成 texts.json，放回 GitHub 儲存庫 ---------- */
+const REPO='kg202609-coder/shanhai-observers', TEXTS_FILE='texts.json';
+const ROLE_BY_KEY=Object.fromEntries(ROLES.map(x=>[x.key,x]));
+const EDIT_ROOT={text:TEXT,hab:HABITATS,role:ROLE_BY_KEY,variant:VARIANTS};
+function getPath(k,root=EDIT_ROOT){ return k.split('.').reduce((o,x)=>o&&o[x],root); }
+function setPath(k,v){ const ks=k.split('.'); const last=ks.pop(); const o=ks.reduce((o,x)=>o&&o[x],EDIT_ROOT); if(o) o[last]=v; }
+const EDIT_GROUPS=[
+  {name:'首頁與村長的信',f:[['text.heroIntro','首頁介紹'],['text.letterTitle','信的標題'],['text.letter','信的內容（一行是一段）',1],['text.letterSign','署名']]},
+  {name:'規則摘要與玩法',f:[['text.rules','規則摘要（一行是一條）',1],['text.rulesNote','變化二說明'],...Object.keys(VARIANTS).map(k=>['variant.'+k+'.desc',VARIANTS[k].zh+'・說明'])]},
+  ...'CFMS'.split('').map(t=>({name:t+'　'+HABITATS[t].zh,f:[['hab.'+t+'.env','環境說明'],['hab.'+t+'.clue','居民線索（新手輔助）'],['hab.'+t+'.quote',HABITATS[t].guide+'的台詞'],['hab.'+t+'.enLine','英文句子']]})),
+  {name:'觀察員',f:ROLES.flatMap(x=>[['role.'+x.key+'.bio',x.name+'・介紹'],['role.'+x.key+'.line',x.name+'・輪到時說的話']])},
+  {name:'結尾：動物村的感謝信',f:[['text.thanksTitle','信的標題'],['text.thanks','信的內容（一行是一段）',1],['text.thanksSign','署名']]}
+];
+const FIELD_BY_KEY=Object.fromEntries(EDIT_GROUPS.flatMap(g=>g.f.map(([k,l,lines])=>[k,{label:l,lines:!!lines}])));
+const EDIT_KEYS=()=>Object.keys(FIELD_BY_KEY);
+const DEFAULTS=JSON.parse(JSON.stringify(EDIT_ROOT));
+function applyTexts(o){ if(!o||typeof o!=='object'||!o.texts) return; Object.entries(o.texts).forEach(([k,v])=>{ if(!FIELD_BY_KEY[k]) return;
+  if(FIELD_BY_KEY[k].lines?Array.isArray(v)&&v.every(x=>typeof x==='string'):typeof v==='string') setPath(k,v); }); }
+function textsJSON(){ const t={}; EDIT_KEYS().forEach(k=>{ const v=getPath(k); if(JSON.stringify(v)!==JSON.stringify(getPath(k,DEFAULTS))) t[k]=v; }); return JSON.stringify({version:1,texts:t},null,1)+'\n'; }
+function adminToken(){ try{ return localStorage.getItem('shanhai-admin-token')||''; }catch(e){ return ''; } }
+function setAdminToken(v){ try{ v?localStorage.setItem('shanhai-admin-token',v):localStorage.removeItem('shanhai-admin-token'); }catch(e){} }
+function gh(path,opt={}){ return fetch('https://api.github.com/repos/'+REPO+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+state.admin.token,...(opt.headers||{})}}); }
+async function checkToken(){
+  const A=state.admin; if(!A.token){ A.status='請先貼上金鑰。'; return render(); }
+  A.status='檢查金鑰中…'; render();
+  try{ const res=await gh(''); const j=await res.json().catch(()=>({}));
+    if(res.ok&&j.permissions&&j.permissions.push){ A.ok=true; A.status='金鑰可以用，你有修改權限。'; }
+    else { A.ok=false; A.status=res.status===401?'金鑰不正確或已過期。':'這把金鑰沒有這個儲存庫的寫入權限。'; }
+  }catch(e){ A.ok=false; A.status='連不上 GitHub，請確認有網路。'; }
+  render();
+}
+async function saveTexts(){
+  const A=state.admin; if(!A.token){ A.status='請先貼上金鑰。'; return render(); }
+  A.status='儲存中…'; render();
+  try{
+    let sha; const g=await gh('/contents/'+TEXTS_FILE+'?ref=main');
+    if(g.ok) sha=(await g.json()).sha; else if(g.status!==404) throw new Error(g.status);
+    const bytes=new TextEncoder().encode(textsJSON()); let bin=''; bytes.forEach(x=>bin+=String.fromCharCode(x));
+    const res=await gh('/contents/'+TEXTS_FILE,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'管理者模式：更新遊戲文字',content:btoa(bin),branch:'main',...(sha?{sha}:{})})});
+    if(!res.ok) throw new Error(res.status);
+    A.ok=true; A.dirty=false; A.status='已儲存！大約 1～2 分鐘後，大家重新整理網頁就會看到新文字。';
+  }catch(e){ const c=String(e.message); A.status=c==='401'?'金鑰不正確或已過期，請重新貼一次。':(c==='403'||c==='404')?'這把金鑰沒有寫入權限，請照步驟重新產生。':'儲存失敗（'+c+'），請稍後再試。'; }
+  render();
+}
+function renderAdmin(){
+  const A=state.admin;
+  const field=([k,label,lines])=>{ const v=getPath(k), d=getPath(k,DEFAULTS); const val=lines?v.join('\n'):v; const ch=JSON.stringify(v)!==JSON.stringify(d);
+    return `<label><span class="fhead"><span>${esc(label)}</span><button class="btn ghost" data-act="resetfield" data-k="${k}" type="button">改回預設</button></span>
+      <textarea data-edit="${k}" rows="${lines?Math.max(3,v.length+1):Math.min(4,Math.ceil(String(v).length/40)+1)}" class="${ch?'changed':''}">${esc(val)}</textarea></label>`; };
+  return `<div class="admin">
+    <div class="adminbar"><b>管理者模式</b><span id="adminstate" class="muted" style="font-size:13px">${A.dirty?'有修改還沒儲存':''}</span><span style="flex:1"></span>
+      <button class="btn primary" data-act="adminsave" ${A.token?'':'disabled'}>儲存到 GitHub</button><button class="btn" data-act="adminexit">回首頁看看</button></div>
+    ${A.status?`<div class="netbar">${esc(A.status)}</div>`:''}
+    <fieldset><legend>管理者金鑰</legend>
+      ${A.token?`<div class="row"><span>這台裝置已存了金鑰${A.ok?'（已確認可用）':''}。</span><button class="btn ghost" data-act="admintoken">檢查金鑰</button><button class="btn ghost" data-act="adminforget">從這台裝置移除</button></div><input id="admintok" type="hidden" value="${esc(A.token)}">`
+        :`<label>貼上 GitHub 金鑰<input id="admintok" type="password" autocomplete="off" placeholder="github_pat_…"></label><div class="row"><button class="btn primary" data-act="admintoken">確認金鑰</button></div>`}
+      <details><summary>怎麼取得金鑰？</summary><ol style="padding-left:1.3em;margin:.5em 0;font-size:14px">
+        <li>登入 GitHub，打開 Settings → Developer settings → Personal access tokens → Fine-grained tokens，按 Generate new token。</li>
+        <li>名字隨便取（例如「山海觀察隊管理」），到期日選 1 年。</li>
+        <li>Repository access 選 Only select repositories，選 shanhai-observers。</li>
+        <li>Permissions 裡的 Contents 改成 Read and write，其他不用動。</li>
+        <li>按 Generate token，複製以 github_pat_ 開頭的那串字，貼到上面。</li></ol>
+        <p class="muted" style="font-size:13px">金鑰只存在這台裝置的瀏覽器。不要把金鑰傳給學生或貼到別的地方；在公用電腦用完請按「從這台裝置移除」。</p></details>
+    </fieldset>
+    <p class="muted" style="margin:0">改的內容會先套用在這個畫面，按「儲存到 GitHub」後才會讓所有人看到。橘色框代表和預設不同。</p>
+    ${EDIT_GROUPS.map(g=>`<fieldset><legend>${esc(g.name)}</legend>${g.f.map(field).join('')}</fieldset>`).join('')}
+    <div class="row"><button class="btn ghost" data-act="resetall">全部改回預設</button></div>
+  </div>`;
+}
+function loadTexts(){ fetch(TEXTS_FILE+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{ if(o){ applyTexts(o); if(state.phase!=='admin') render(); } }).catch(()=>{}); }
+
 /* ---------- boot ---------- */
 window.claude?.hot?.snapshot?.(()=>({state}));
 function start(data){
   if(data&&data.state) state=data.state;
   const su=state.setup||{}; su.names=su.names||['','','','']; su.roles=su.roles||[0,1,2,3]; su.cpu=su.cpu||[false,false,false,false]; su.level=su.level||'normal'; if(su.beginner===undefined) su.beginner=true; su.mode=(su.mode&&su.mode!=='team')?su.mode:'basic'; su.count=su.count||3; state.setup=su;
+  su.owner=['host',null,null,null]; if(state.phase==='join'||state.phase==='admin') state={phase:'setup',setup:su};
   if(state.phase!=='setup' && (!state.players||state.players.some(p=>p.role===undefined))) state={phase:'setup',setup:su};
-  render();
+  render(); loadTexts();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
