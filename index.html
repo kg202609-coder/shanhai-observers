@@ -253,6 +253,12 @@ button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
 .hab.big.entext svg{width:50%}
 .hab.huge{width:min(300px,80vw);padding:16px}
 .hab.huge .code{font-size:34px}.hab.huge .nm{font-size:20px}.hab.huge .enx{font-size:15px;gap:8px}
+.toolrow{display:flex;gap:14px;flex-wrap:wrap}
+.toolpick{display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--muted);width:110px;text-align:center}
+.toolcard{padding:0;border:3px solid transparent;border-radius:8px;overflow:hidden;background:none;width:100%;aspect-ratio:2/3;box-shadow:var(--shadow)}
+.toolcard:hover:not(:disabled){border-color:var(--accent)}
+.toolcard:disabled{filter:grayscale(1);opacity:.5}
+.toolcard img{width:100%;height:100%;object-fit:cover;display:block}
 @media (prefers-reduced-motion:reduce){.bio-inner,.btn{transition:none}}
 </style>
 
@@ -307,7 +313,7 @@ const CPU_LEVELS = {easy:{zh:'新手',know:.35}, normal:{zh:'普通',know:.65}, 
 const BAG_SVG = `<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M22 30c-12 14-16 34-12 50 3 11 14 16 30 16s27-5 30-16c4-16 0-36-12-50z" fill="var(--card-back)"/><path d="M24 30h32l-4-8H28z" fill="var(--card-back2)"/><path d="M26 26c6 4 22 4 28 0" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><text x="40" y="70" text-anchor="middle" font-size="16" fill="#e9f1f2" font-family="LXGW WenKai TC,serif">山海</text></svg>`;
 const HAB_PER_TYPE = 5;   // 四類各五張，共 20 張
 const TOTAL_ACTIONS = 24; // 全場 24 次
-const TOOLS = {note:{zh:'觀察筆記', hint:'撿一張，再配對'}, guide:{zh:'圖鑑', hint:'看三張，挑一張'}};
+const TOOLS = {note:{zh:'觀察筆記', hint:'撿一張，再配對', img:'cards/tool-note.jpg'}, guide:{zh:'圖鑑', hint:'看三張，挑一張', img:'cards/tool-guide.jpg'}};
 const VARIANTS = {
   basic:{zh:'基本版', desc:'翻棲地卡，從三張公開生物中選一張配對。'},
   english:{zh:'變化一　英文單字配對', desc:'玩法不變，棲地卡改用英文面。'},
@@ -556,10 +562,9 @@ function stageHTML(){
   if(t.step==='start'){
     const canNote=p.tools.includes('note')&&state.habDiscard.length>0;
     return `<div class="say"><div class="avatar" style="background:${ROLES[p.role].color}">${ROLES[p.role].glyph}</div><div class="bubble"><b>${ROLES[p.role].title}・${esc(p.name)}</b>${ROLES[p.role].line}</div></div>
+      ${tools&&p.tools.length?`<div class="toolrow">${[...new Set(p.tools)].map(k=>{const dis=k==='note'&&!canNote;return `<div class="toolpick"><button class="toolcard" data-act="${k}" ${dis?'disabled':''} aria-label="使用${TOOLS[k].zh}"><img src="${TOOLS[k].img}" alt="${TOOLS[k].zh}工具卡"></button><span>${dis?'棄牌堆沒卡，暫時不能用':'點卡片使用'+TOOLS[k].zh}</span><button class="btn ghost" data-act="viewtool" data-k="${k}" style="font-size:12px;padding:.1em .7em">放大看</button></div>`}).join('')}</div>`:''}
       <div class="actions"><button class="btn primary" data-act="draw">從袋中抽一張棲地卡</button>
-      ${tools&&p.tools.includes('note')?`<button class="btn" data-act="note" ${canNote?'':'disabled'} title="${canNote?'':'棄牌堆沒有卡，不能使用'}">使用觀察筆記</button>`:''}
-      ${tools&&p.tools.includes('guide')?`<button class="btn" data-act="guide">使用圖鑑</button>`:''}</div>
-      ${tools&&p.tools.includes('note')&&!canNote?'<span class="muted" style="font-size:13px">棄牌堆還沒有卡，觀察筆記暫時不能用。</span>':''}
+</div>
       ${tools&&!p.tools.length?'<span class="muted" style="font-size:13px">你的工具都用完了。</span>':''}`;
   }
   if(t.step==='note'){
@@ -630,7 +635,7 @@ function renderGame(){
         const left=leftFor(i);
         return `<div class="player ${i===state.cur?'cur':''}"><div class="top"><span class="nm"><span class="avatar xs" style="background:${ROLES[x.role].color}">${ROLES[x.role].glyph}</span>${x.seat?`<span class="team-tag">${x.seat}</span>`:''}${esc(x.name)}${x.cpu?'<span class="cpu-tag">電腦</span>':''}</span><span class="sc">${x.cards.length}</span></div>
         <div class="meta">${ROLES[x.role].title}　·　剩 ${left} 次${x.seat?'　·　'+x.team+' 隊':''}</div>
-        ${state.mode==='tools'?`<div class="chips">${x.tools.map(k=>`<span class="chip tool">${TOOLS[k].zh}</span>`).join('')}${x.used.map(k=>`<span class="chip used">${TOOLS[k].zh}</span>`).join('')}</div>`:''}
+        ${state.mode==='tools'?`<div class="chips">${x.tools.map(k=>`<button class="chip tool" data-act="viewtool" data-k="${k}">${TOOLS[k].zh}</button>`).join('')}${x.used.map(k=>`<span class="chip used">${TOOLS[k].zh}</span>`).join('')}</div>`:''}
         ${x.cards.length?`<div class="chips">${x.cards.map(id=>`<button class="chip" data-act="viewcard" data-id="${id}" title="看卡片">${esc(BIO[id].zh)}</button>`).join('')}</div>`:''}</div>`;}).join('')}
       <div class="log"><b>調查紀錄</b><ol>${state.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
       <button class="btn ghost" data-act="quit" style="justify-self:start;font-size:13px">結束這局，回到設定</button>
@@ -714,6 +719,7 @@ document.addEventListener('click',e=>{
     case 'select': if(state.turn.step==='choose'&&state.turn.selected===b.dataset.id){ check(); break; } selectBio(b.dataset.id); break;
     case 'flipfree': b.classList.toggle('flipped'); return;
     case 'viewcard': cardModal(b.dataset.id); return;
+    case 'viewtool': openModal(`<div class="zoomwrap"><img src="${TOOLS[b.dataset.k].img}" alt="${TOOLS[b.dataset.k].zh}工具卡"></div>`); return;
     case 'check': check(); break;
     case 'pass': pass(); break;
     case 'next': endTurn(); return;
