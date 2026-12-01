@@ -261,6 +261,12 @@ button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
 .toolcard:hover:not(:disabled){border-color:var(--accent)}
 .toolcard:disabled{filter:grayscale(1);opacity:.5}
 .toolcard img{width:100%;height:100%;object-fit:cover;display:block}
+.cluebox{background:color-mix(in srgb,var(--accent) 12%,var(--paper));border:1.5px dashed var(--accent);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.55}
+.cluebox b{display:block;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.cluelist{display:grid;gap:8px;margin-top:6px}
+.cluelist div{border-left:4px solid var(--line);padding-left:10px}
+.cluelist b{display:block}
+.cluelist span{font-size:14px}
 @media (prefers-reduced-motion:reduce){.bio-inner,.btn{transition:none}}
 </style>
 
@@ -274,16 +280,16 @@ button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
    ========================================================= */
 const HABITATS = {
   C:{zh:'沙灘與海草床', en:'Beaches & Seagrass Beds', village:'藍色海岸村', img:'cards/hab-C.jpg',
-     env:'沙灘連接海洋，淺海中生長著海草床。', enLine:'Beaches meet the sea, and seagrass beds grow in shallow water.', enImg:'cards/hab-C-en.jpg', words:['sea 海洋','beach 沙灘','seagrass 海草'],
+     env:'沙灘連接海洋，淺海中生長著海草床。', enLine:'Beaches meet the sea, and seagrass beds grow in shallow water.', enImg:'cards/hab-C-en.jpg', clue:'在海裡游泳的動物；在海邊淺水用長嘴巴撈食物的鳥。', words:['sea 海洋','beach 沙灘','seagrass 海草'],
      guide:'琵鷺信使', glyph:'信', quote:'我帶來了一張河口的線索！快看看，哪位居民的紀錄應該放在這裡？'},
   F:{zh:'低海拔森林與林緣', en:'Lowland Forests & Forest Edges', village:'綠色森林村', img:'cards/hab-F.jpg',
-     env:'從茂密林下走到林緣，光線逐漸變亮。', enLine:'It gets brighter as you move from the forest floor to the forest edge.', enImg:'cards/hab-F-en.jpg', words:['forest 森林','forest edge 林緣','fern 蕨類'],
+     env:'從茂密林下走到林緣，光線逐漸變亮。', enLine:'It gets brighter as you move from the forest floor to the forest edge.', enImg:'cards/hab-F-en.jpg', clue:'會爬樹的動物、住在樹上的綠色蛙；在地上挖洞、晚上出來找食物的動物。', words:['forest 森林','forest edge 林緣','fern 蕨類'],
      guide:'穿山甲偵探', glyph:'探', quote:'先別急著猜答案！看看線索，再仔細比對，才知道哪一筆紀錄最合理。'},
   M:{zh:'中高海拔森林', en:'Mid- to High-elevation Forests', village:'雲霧高山村', img:'cards/hab-M.jpg',
-     env:'雲霧穿過山稜，林中可見高大的針葉樹。', enLine:'Mist drifts across the ridges, and tall conifers rise from the forest.', enImg:'cards/hab-M-en.jpg', words:['mountain 山','conifer 針葉樹','mist 霧'],
+     env:'雲霧穿過山稜，林中可見高大的針葉樹。', enLine:'Mist drifts across the ridges, and tall conifers rise from the forest.', enImg:'cards/hab-M-en.jpg', clue:'毛很厚、不怕冷的大型動物；在陡坡上走得很穩的動物；尾巴很長、羽毛深藍色的鳥。', words:['mountain 山','conifer 針葉樹','mist 霧'],
      guide:'黑熊隊長', glyph:'隊', quote:'地圖雖然不見了，但只要我們一起尋找線索，一定能幫大家找回紀錄！'},
   S:{zh:'溪流與溪岸', en:'Streams & Streambanks', village:'流水溪谷村', img:'cards/hab-S.jpg',
-     env:'溪水繞過岩石，溪岸長著草木。', enLine:'Water flows around rocks, and plants grow along the streambanks.', enImg:'cards/hab-S-en.jpg', words:['stream 溪流','streambank 溪岸','rock 岩石'],
+     env:'溪水繞過岩石，溪岸長著草木。', enLine:'Water flows around rocks, and plants grow along the streambanks.', enImg:'cards/hab-S-en.jpg', clue:'在溪邊石頭和水裡生活的蛙；會在溪邊抓魚或吃小蟲的鳥。', words:['stream 溪流','streambank 溪岸','rock 岩石'],
      guide:'赤蛙小嚮導', glyph:'嚮', quote:'溪邊有石縫，岸邊有草叢！不同的環境線索，可能幫助我們辨認不同的動物。'}
 };
 const CREATURES = [
@@ -354,7 +360,7 @@ function habName(t){return state.mode==='english'?HABITATS[t].en:HABITATS[t].zh;
 /* ---------- state ---------- */
 let state = {
   phase:'setup',
-  setup:{count:3,names:['','','',''],roles:[0,1,2,3],cpu:[false,false,false,false],level:'normal',mode:'basic'},
+  setup:{count:3,names:['','','',''],roles:[0,1,2,3],cpu:[false,false,false,false],level:'normal',beginner:true,mode:'basic'},
 };
 let flipNow=false; // trigger flip animation on next render
 
@@ -363,7 +369,7 @@ function newGame(){
   const n = mode==='team'?4:count;
   let players = Array.from({length:n},(_,i)=>{const cpu=!!(state.setup.cpu||[])[i]; const kp=CPU_LEVELS[state.setup.level||'normal'].know;
     return {name:cpu?ROLES[roles[i]].name:((names[i]||'').trim()||ROLES[roles[i]].name),role:roles[i],cpu,
-      know:cpu?Object.fromEntries(CREATURES.map(c=>[c.id,Math.random()<kp?c.hab:null])):null,cards:[],tools:[],used:[]};});
+      know:cpu?Object.fromEntries(CREATURES.map(c=>[c.id,Math.random()<kp?c.hab:null])):null,cards:[],tools:[],used:[],peek:state.setup.beginner?1:0};});
   if(mode==='team') players.forEach((p,i)=>{p.team=i%2===0?'A':'B'; p.seat=(i%2===0?'A':'B')+(i<2?1:2);});
   if(mode==='tools'){
     if(n===2){players.forEach(p=>p.tools=['note','guide']);}
@@ -372,7 +378,7 @@ function newGame(){
   const habs=[];for(const t of 'CFMS')for(let i=1;i<=HAB_PER_TYPE;i++)habs.push(t+i);
   const bio=shuffle(CREATURES.map(c=>c.id));
   state = {
-    phase:'turn', setup:state.setup, mode, players,
+    phase:'turn', setup:state.setup, mode, players, beginner:!!state.setup.beginner,
     perPlayer: TOTAL_ACTIONS/n, cur: Math.floor(Math.random()*n), first:null, actionsDone:0,
     habDeck: shuffle(habs), habDiscard: [], bioDeck: bio.slice(3), publicBio: bio.slice(0,3),
     turn:{step:'start'}, log:[]
@@ -430,6 +436,11 @@ function confirmGuide(){
   state.turn={step:'choose',habitat:t.chosen,via:'guide'};
 }
 function useTool(k){const p=cp();const i=p.tools.indexOf(k); if(i>=0){p.tools.splice(i,1);p.used.push(k);}}
+function doPeek(id){ const p=cp(); if(p.peek<=0) return; p.peek--; state.turn.peekMode=false; state.turn.peeked=id;
+  if(p.know) p.know[id]=BIO[id].hab;
+  addLog(`${p.name} 請教夥伴，偷看了「${BIO[id].zh}」的卡背。`); }
+function peekModal(id){ const c=BIO[id];
+  openModal(`<div class="zoomwrap"><div class="eyebrow">請教夥伴・只有你能看</div><img src="${esc(c.back)}" alt="${esc(c.zh)} 卡背" style="max-height:60vh"><div><b>${esc(c.zh)}</b> 的卡背：${c.hab}　${esc(HABITATS[c.hab].zh)}</div><span class="muted" style="font-size:13px">記住了就關閉，卡片會翻回正面。接著照常選卡配對。</span></div>`); }
 function selectBio(id){ if(state.turn.step!=='choose')return; state.turn.selected = state.turn.selected===id?null:id; }
 function check(){
   const t=state.turn; if(!t.selected) return;
@@ -538,6 +549,10 @@ function renderSetup(){
           <span class="muted" style="font-size:13px">點頭像可以換角色。角色只是故事設定，不影響規則。</span>
           ${s.mode==='team'?'<span class="muted" style="font-size:13px">依座位交錯：第 1、3 位是 A 隊，第 2、4 位是 B 隊。</span>':''}
         </div>
+        <div class="field"><span class="lbl">新手輔助</span>
+          <div class="seg"><button data-act="beginner" data-v="1" aria-pressed="${!!s.beginner}">開啟</button><button data-act="beginner" data-v="0" aria-pressed="${!s.beginner}">關閉</button></div>
+          <span class="muted" style="font-size:13px">開啟後有兩個幫手：配對時會顯示「居民線索」，每人還有 1 次「請教夥伴」，可以偷看一張公開生物的卡背。建議前幾局開著。</span>
+        </div>
         <div class="field"><span class="lbl">玩法</span>
           <div class="variants">${Object.entries(VARIANTS).map(([k,v])=>`<button class="variant" data-act="mode" data-m="${k}" aria-pressed="${s.mode===k}"><span class="dot"></span><span><b>${v.zh}</b><small>${v.desc}</small></span></button>`).join('')}</div>
         </div>
@@ -587,9 +602,11 @@ function stageHTML(){
     <h2 style="font-size:22px">${ht}　${esc(habName(ht))}</h2>
     ${state.mode==='english'?`<div class="muted" style="font-size:13px">英文版只看英文線索判斷。真的想不出來，可以查「棲地介紹卡」的中英對照。</div>`:`<div class="muted" style="font-size:14px">${esc(H.env)}</div>`}
     <div class="muted" style="font-size:12px;margin-top:6px">點卡片可以放大查看。</div></div></div>`;
+  const clue = state.beginner&&state.mode!=='english'?`<div class="cluebox"><b>居民線索</b>${esc(H.clue)}</div>`:'';
   if(t.step==='choose'){
-    return (state.mode==='english'?'':say)+card+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在下方選一張生物'}</button>
-      <button class="btn ghost" data-act="pass">沒有符合的動物</button></div>
+    const peekBtn = state.beginner&&p.peek>0?`<button class="btn ${t.peekMode?'primary':''}" data-act="peek">${t.peekMode?'點一張生物偷看卡背（再按取消）':'請教夥伴（偷看 1 張卡背）'}</button>`:'';
+    return (state.mode==='english'?'':say)+card+clue+(t.peekMode?'<div class="cluebox"><b>請教夥伴</b>點下方任一張公開生物，偷看牠的卡背。</div>':'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在下方選一張生物'}</button>
+      <button class="btn ghost" data-act="pass">沒有符合的動物</button>${peekBtn}</div>
       <span class="muted" style="font-size:13px">點一張生物卡選擇，再點一次就會翻面核對。</span>`;
   }
   // result
@@ -636,6 +653,7 @@ function renderGame(){
         const left=leftFor(i);
         return `<div class="player ${i===state.cur?'cur':''}"><div class="top"><span class="nm"><span class="avatar xs" style="background:${ROLES[x.role].color}">${ROLES[x.role].glyph}</span>${x.seat?`<span class="team-tag">${x.seat}</span>`:''}${esc(x.name)}${x.cpu?'<span class="cpu-tag">電腦</span>':''}</span><span class="sc">${x.cards.length}</span></div>
         <div class="meta">${ROLES[x.role].title}　·　剩 ${left} 次${x.seat?'　·　'+x.team+' 隊':''}</div>
+        ${state.beginner?`<div class="chips"><span class="chip ${x.peek>0?'tool':'used'}">請教夥伴</span></div>`:''}
         ${state.mode==='tools'?`<div class="chips">${x.tools.map(k=>`<button class="chip tool" data-act="viewtool" data-k="${k}">${TOOLS[k].zh}</button>`).join('')}${x.used.map(k=>`<span class="chip used">${TOOLS[k].zh}</span>`).join('')}</div>`:''}
         ${x.cards.length?`<div class="chips">${x.cards.map(id=>`<button class="chip" data-act="viewcard" data-id="${id}" title="看卡片">${esc(BIO[id].zh)}</button>`).join('')}</div>`:''}</div>`;}).join('')}
       <div class="log"><b>調查紀錄</b><ol>${state.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
@@ -676,7 +694,8 @@ function renderEnd(){
 /* ---------- modals ---------- */
 function openModal(html){ $('#modal-root').innerHTML=`<div class="modal" data-act="closemodal"><div class="box" role="dialog" aria-modal="true">${html}<div style="margin-top:14px;text-align:right"><button class="btn" data-act="closemodal">關閉</button></div></div></div>`; }
 function introModal(){
-  openModal(`<h2>棲地介紹卡</h2><p class="muted" style="margin:4px 0 0">四張固定公開，大家都可以查看。點卡片放大。</p><div class="introimgs">${'CFMS'.split('').map(t=>`<button data-act="zoom" data-t="${t}" aria-label="放大 ${t} ${esc(HABITATS[t].zh)}">${habFace(t)}</button>`).join('')}</div>`);
+  openModal(`<h2>棲地介紹卡</h2><p class="muted" style="margin:4px 0 0">四張固定公開，大家都可以查看。點卡片放大。</p><div class="introimgs">${'CFMS'.split('').map(t=>`<button data-act="zoom" data-t="${t}" aria-label="放大 ${t} ${esc(HABITATS[t].zh)}"><img src="${esc(HABITATS[t].img)}" alt="棲地介紹卡 ${t} ${esc(HABITATS[t].zh)}"></button>`).join('')}</div>
+  ${state.beginner?`<h3 style="margin-top:16px;font-size:17px">居民線索</h3><div class="cluelist">${'CFMS'.split('').map(t=>`<div><b>${t}　${esc(HABITATS[t].zh)}</b><span>${esc(HABITATS[t].clue)}</span></div>`).join('')}</div>`:''}`);
 }
 function cardModal(id){
   const c=BIO[id];
@@ -698,13 +717,15 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act;
   if(a==='closemodal'){ if(e.target===b||b.tagName==='BUTTON') $('#modal-root').innerHTML=''; return; }
   if(b.disabled) return;
-  if(state.phase==='turn' && cp().cpu && ['draw','note','notepick','cancel','guide','guidepick','swap','guideok','select','check','pass','next'].includes(a)) return;
+  if(state.phase==='turn' && cp().cpu && ['peek','draw','note','notepick','cancel','guide','guidepick','swap','guideok','select','check','pass','next'].includes(a)) return;
   switch(a){
     case 'count': state.setup.count=+b.dataset.n; break;
     case 'role': cycleRole(+b.dataset.i); break;
     case 'cpu': { const i=+b.dataset.i, v=b.dataset.v==='1'; const n=state.setup.mode==='team'?4:state.setup.count;
       const c=state.setup.cpu.slice(); c[i]=v; if(c.slice(0,n).every(Boolean)) break; state.setup.cpu=c; break; }
     case 'level': state.setup.level=b.dataset.l; break;
+    case 'beginner': state.setup.beginner=b.dataset.v==='1'; break;
+    case 'peek': if(state.turn.step==='choose'&&cp().peek>0) state.turn.peekMode=!state.turn.peekMode; break;
     case 'mode': state.setup.mode=b.dataset.m; if(b.dataset.m==='team') state.setup.count=4; break;
     case 'start': newGame(); return;
     case 'again': newGame(); return;
@@ -717,7 +738,8 @@ document.addEventListener('click',e=>{
     case 'guidepick': pickGuide(+b.dataset.i); break;
     case 'swap': state.turn.rest.reverse(); break;
     case 'guideok': confirmGuide(); break;
-    case 'select': if(state.turn.step==='choose'&&state.turn.selected===b.dataset.id){ check(); break; } selectBio(b.dataset.id); break;
+    case 'select': if(state.turn.step==='choose'&&state.turn.peekMode){ doPeek(b.dataset.id); render(); peekModal(b.dataset.id); return; }
+      if(state.turn.step==='choose'&&state.turn.selected===b.dataset.id){ check(); break; } selectBio(b.dataset.id); break;
     case 'flipfree': b.classList.toggle('flipped'); return;
     case 'viewcard': cardModal(b.dataset.id); return;
     case 'viewtool': openModal(`<div class="zoomwrap"><img src="${TOOLS[b.dataset.k].img}" alt="${TOOLS[b.dataset.k].zh}工具卡"></div>`); return;
@@ -764,6 +786,7 @@ function cpuStep(){
   if(t.step==='choose'){
     if(t.selected){ check(); return render(); }
     const ht=habType(t.habitat), pub=state.publicBio;
+    if(state.beginner&&p.peek>0&&!pub.find(x=>p.know[x]===ht)){ const unk=pub.filter(x=>!p.know[x]); if(unk.length){ doPeek(unk[Math.floor(Math.random()*unk.length)]); return render(); } }
     let id=pub.find(x=>p.know[x]===ht);
     if(!id){ const unk=pub.filter(x=>!p.know[x]); id=unk.length?unk[Math.floor(Math.random()*unk.length)]:null; }
     if(id) selectBio(id); else pass();
@@ -776,7 +799,7 @@ function cpuStep(){
 window.claude?.hot?.snapshot?.(()=>({state}));
 function start(data){
   if(data&&data.state) state=data.state;
-  const su=state.setup||{}; su.names=su.names||['','','','']; su.roles=su.roles||[0,1,2,3]; su.cpu=su.cpu||[false,false,false,false]; su.level=su.level||'normal'; su.mode=(su.mode&&su.mode!=='team')?su.mode:'basic'; su.count=su.count||3; state.setup=su;
+  const su=state.setup||{}; su.names=su.names||['','','','']; su.roles=su.roles||[0,1,2,3]; su.cpu=su.cpu||[false,false,false,false]; su.level=su.level||'normal'; if(su.beginner===undefined) su.beginner=true; su.mode=(su.mode&&su.mode!=='team')?su.mode:'basic'; su.count=su.count||3; state.setup=su;
   if(state.phase!=='setup' && (!state.players||state.players.some(p=>p.role===undefined))) state={phase:'setup',setup:su};
   render();
 }
