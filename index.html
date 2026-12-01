@@ -266,16 +266,16 @@ button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
    ========================================================= */
 const HABITATS = {
   C:{zh:'沙灘與海草床', en:'Beaches & Seagrass Beds', village:'藍色海岸村', img:'cards/hab-C.jpg',
-     env:'沙灘連接海洋，淺海中生長著海草床。', enLine:'Sandy beaches meet the sea. Seagrass grows in the shallow water.', words:['sea 海洋','beach 沙灘','seagrass 海草'],
+     env:'沙灘連接海洋，淺海中生長著海草床。', enLine:'Beaches meet the sea, and seagrass beds grow in shallow water.', enImg:'cards/hab-C-en.jpg', words:['sea 海洋','beach 沙灘','seagrass 海草'],
      guide:'琵鷺信使', glyph:'信', quote:'我帶來了一張河口的線索！快看看，哪位居民的紀錄應該放在這裡？'},
   F:{zh:'低海拔森林與林緣', en:'Lowland Forests & Forest Edges', village:'綠色森林村', img:'cards/hab-F.jpg',
-     env:'從茂密林下走到林緣，光線逐漸變亮。', enLine:'Walk from the shady forest to the sunny forest edge.', words:['forest 森林','forest edge 林緣','fern 蕨類'],
+     env:'從茂密林下走到林緣，光線逐漸變亮。', enLine:'It gets brighter as you move from the forest floor to the forest edge.', enImg:'cards/hab-F-en.jpg', words:['forest 森林','forest edge 林緣','fern 蕨類'],
      guide:'穿山甲偵探', glyph:'探', quote:'先別急著猜答案！看看線索，再仔細比對，才知道哪一筆紀錄最合理。'},
   M:{zh:'中高海拔森林', en:'Mid- to High-elevation Forests', village:'雲霧高山村', img:'cards/hab-M.jpg',
-     env:'雲霧穿過山稜，林中可見高大的針葉樹。', enLine:'Mist moves over the mountains. Tall conifers grow here.', words:['mountain 山','conifer 針葉樹','mist 霧'],
+     env:'雲霧穿過山稜，林中可見高大的針葉樹。', enLine:'Mist drifts across the ridges, and tall conifers rise from the forest.', enImg:'cards/hab-M-en.jpg', words:['mountain 山','conifer 針葉樹','mist 霧'],
      guide:'黑熊隊長', glyph:'隊', quote:'地圖雖然不見了，但只要我們一起尋找線索，一定能幫大家找回紀錄！'},
   S:{zh:'溪流與溪岸', en:'Streams & Streambanks', village:'流水溪谷村', img:'cards/hab-S.jpg',
-     env:'溪水繞過岩石，溪岸長著草木。', enLine:'Clear water flows around rocks. Plants grow on the streambank.', words:['stream 溪流','streambank 溪岸','rock 岩石'],
+     env:'溪水繞過岩石，溪岸長著草木。', enLine:'Water flows around rocks, and plants grow along the streambanks.', enImg:'cards/hab-S-en.jpg', words:['stream 溪流','streambank 溪岸','rock 岩石'],
      guide:'赤蛙小嚮導', glyph:'嚮', quote:'溪邊有石縫，岸邊有草叢！不同的環境線索，可能幫助我們辨認不同的動物。'}
 };
 const CREATURES = [
@@ -458,10 +458,11 @@ function cancelNote(){ state.turn={step:'start'}; }
 const enOnly=()=>state.mode==='english'&&state.phase==='turn';
 function habFace(t){
   const H=HABITATS[t]; const nm=state.mode==='english'?H.en:H.zh;
+  if(enOnly()&&H.enImg) return `<img src="${esc(H.enImg)}" alt="Habitat card ${t} ${esc(H.en)}">`;
   if(enOnly()) return `<span class="code">${t}</span>${habIcon(t)}<span class="nm">${esc(H.en)}</span><span class="enx"><span>${H.words.map(w=>esc(w.replace(/\s*[\u4e00-\u9fff].*$/,''))).join(' · ')}</span><span>${esc(H.enLine)}</span></span>`;
   return H.img?`<img src="${esc(H.img)}" alt="棲地卡 ${t} ${esc(H.zh)} ${esc(H.en)}">`:`<span class="code">${t}</span>${habIcon(t)}<span class="nm">${esc(nm)}</span>`;
 }
-function habCls(t){return `hab ${t} ${HABITATS[t].img&&!enOnly()?'img':'entext'}`;}
+function habCls(t){const H=HABITATS[t];return `hab ${t} ${(enOnly()?H.enImg:H.img)?'img':'entext'}`;}
 function habCard(id_or_t, cls=''){
   const t=id_or_t.length>1?habType(id_or_t):id_or_t;
   return `<div class="${habCls(t)} ${cls}" role="img" aria-label="棲地卡 ${t} ${esc(enOnly()?HABITATS[t].en:HABITATS[t].zh)}">${habFace(t)}</div>`;
@@ -677,7 +678,7 @@ function cardModal(id){
 }
 function zoomModal(t,en){
   const H=HABITATS[t];
-  if(en&&enOnly()) return openModal(`<div class="zoomwrap"><div class="${habCls(t)} huge">${habFace(t)}</div></div>`);
+  if(en&&enOnly()) return openModal(H.enImg?`<div class="zoomwrap"><img src="${esc(H.enImg)}" alt="Habitat card ${t} ${esc(H.en)}"></div>`:`<div class="zoomwrap"><div class="${habCls(t)} huge">${habFace(t)}</div></div>`);
   openModal(`<div class="zoomwrap">${H.img?`<img src="${esc(H.img)}" alt="棲地卡 ${t} ${esc(H.zh)}">`:habCard(t,'big')}<div><b>${t}　${esc(H.zh)}</b>　<span class="muted">${esc(H.en)}</span></div></div>`);
 }
 function discardModal(){
