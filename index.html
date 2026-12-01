@@ -312,10 +312,10 @@ const CREATURES = [
 ];
 /* 觀察員角色（純故事設定，不影響規則） */
 const ROLES = [
-  {key:'tide',  name:'阿汐', title:'海岸記錄員', color:'var(--hC)', glyph:'汐', partner:'琵鷺信使', bio:'在漁港長大，看得懂潮汐表，最會在沙灘上找足跡。', line:'潮水退了，換我上場！這次的線索會來自哪裡呢？'},
-  {key:'camphor',name:'小樟', title:'森林繪圖員', color:'var(--hF)', glyph:'樟', partner:'穿山甲偵探', bio:'隨身帶著素描本，習慣把看到的葉子和腳印畫下來。', line:'我先把線索畫下來，再仔細比對！'},
-  {key:'mist',  name:'嵐嵐', title:'高山紀錄員', color:'var(--hM)', glyph:'嵐', partner:'黑熊隊長', bio:'跟著登山社走過雲霧森林，對地形和海拔特別敏感。', line:'雲霧散開了，該我出發調查！'},
-  {key:'brook', name:'小澗', title:'溪流聆聽員', color:'var(--hS)', glyph:'澗', partner:'赤蛙小嚮導', bio:'耳朵很靈，光聽溪聲和蛙鳴就能猜出附近有誰。', line:'噓，先聽聽看……好，換我來翻線索！'}
+  {key:'tide', pcard:'cards/partner-C.jpg',  name:'阿汐', title:'海岸記錄員', color:'var(--hC)', glyph:'汐', partner:'琵鷺信使', bio:'在漁港長大，看得懂潮汐表，最會在沙灘上找足跡。', line:'潮水退了，換我上場！這次的線索會來自哪裡呢？'},
+  {key:'camphor', pcard:'cards/partner-F.jpg',name:'小樟', title:'森林繪圖員', color:'var(--hF)', glyph:'樟', partner:'穿山甲偵探', bio:'隨身帶著素描本，習慣把看到的葉子和腳印畫下來。', line:'我先把線索畫下來，再仔細比對！'},
+  {key:'mist', pcard:'cards/partner-M.jpg',  name:'嵐嵐', title:'高山紀錄員', color:'var(--hM)', glyph:'嵐', partner:'黑熊隊長', bio:'跟著登山社走過雲霧森林，對地形和海拔特別敏感。', line:'雲霧散開了，該我出發調查！'},
+  {key:'brook', pcard:'cards/partner-S.jpg', name:'小澗', title:'溪流聆聽員', color:'var(--hS)', glyph:'澗', partner:'赤蛙小嚮導', bio:'耳朵很靈，光聽溪聲和蛙鳴就能猜出附近有誰。', line:'噓，先聽聽看……好，換我來翻線索！'}
 ];
 const CPU_LEVELS = {easy:{zh:'新手',know:.35}, normal:{zh:'普通',know:.65}, hard:{zh:'厲害',know:.95}};
 const BAG_SVG = `<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M22 30c-12 14-16 34-12 50 3 11 14 16 30 16s27-5 30-16c4-16 0-36-12-50z" fill="var(--card-back)"/><path d="M24 30h32l-4-8H28z" fill="var(--card-back2)"/><path d="M26 26c6 4 22 4 28 0" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><text x="40" y="70" text-anchor="middle" font-size="16" fill="#e9f1f2" font-family="LXGW WenKai TC,serif">山海</text></svg>`;
@@ -605,7 +605,7 @@ function stageHTML(){
   const clue = state.beginner&&state.mode!=='english'?`<div class="cluebox"><b>居民線索</b>${esc(H.clue)}</div>`:'';
   if(t.step==='choose'){
     const peekBtn = state.beginner&&p.peek>0?`<button class="btn ${t.peekMode?'primary':''}" data-act="peek">${t.peekMode?'點一張生物偷看卡背（再按取消）':'請教夥伴（偷看 1 張卡背）'}</button>`:'';
-    return (state.mode==='english'?'':say)+card+clue+(t.peekMode?'<div class="cluebox"><b>請教夥伴</b>點下方任一張公開生物，偷看牠的卡背。</div>':'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在下方選一張生物'}</button>
+    return (state.mode==='english'?'':say)+card+clue+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點下方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在下方選一張生物'}</button>
       <button class="btn ghost" data-act="pass">沒有符合的動物</button>${peekBtn}</div>
       <span class="muted" style="font-size:13px">點一張生物卡選擇，再點一次就會翻面核對。</span>`;
   }
@@ -653,7 +653,7 @@ function renderGame(){
         const left=leftFor(i);
         return `<div class="player ${i===state.cur?'cur':''}"><div class="top"><span class="nm"><span class="avatar xs" style="background:${ROLES[x.role].color}">${ROLES[x.role].glyph}</span>${x.seat?`<span class="team-tag">${x.seat}</span>`:''}${esc(x.name)}${x.cpu?'<span class="cpu-tag">電腦</span>':''}</span><span class="sc">${x.cards.length}</span></div>
         <div class="meta">${ROLES[x.role].title}　·　剩 ${left} 次${x.seat?'　·　'+x.team+' 隊':''}</div>
-        ${state.beginner?`<div class="chips"><span class="chip ${x.peek>0?'tool':'used'}">請教夥伴</span></div>`:''}
+        ${state.beginner?`<div class="chips"><button class="chip ${x.peek>0?'tool':'used'}" data-act="viewpartner" data-r="${x.role}" title="看請教夥伴卡">請教夥伴</button></div>`:''}
         ${state.mode==='tools'?`<div class="chips">${x.tools.map(k=>`<button class="chip tool" data-act="viewtool" data-k="${k}">${TOOLS[k].zh}</button>`).join('')}${x.used.map(k=>`<span class="chip used">${TOOLS[k].zh}</span>`).join('')}</div>`:''}
         ${x.cards.length?`<div class="chips">${x.cards.map(id=>`<button class="chip" data-act="viewcard" data-id="${id}" title="看卡片">${esc(BIO[id].zh)}</button>`).join('')}</div>`:''}</div>`;}).join('')}
       <div class="log"><b>調查紀錄</b><ol>${state.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
@@ -742,6 +742,7 @@ document.addEventListener('click',e=>{
       if(state.turn.step==='choose'&&state.turn.selected===b.dataset.id){ check(); break; } selectBio(b.dataset.id); break;
     case 'flipfree': b.classList.toggle('flipped'); return;
     case 'viewcard': cardModal(b.dataset.id); return;
+    case 'viewpartner': openModal(`<div class="zoomwrap"><img src="${esc(ROLES[+b.dataset.r].pcard)}" alt="請教夥伴卡"></div>`); return;
     case 'viewtool': openModal(`<div class="zoomwrap"><img src="${TOOLS[b.dataset.k].img}" alt="${TOOLS[b.dataset.k].zh}工具卡"></div>`); return;
     case 'check': check(); break;
     case 'pass': pass(); break;
