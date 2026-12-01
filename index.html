@@ -95,6 +95,8 @@ details.rules ol{padding-left:1.3em;margin:.6em 0}
 .pilebox{display:grid;gap:6px;justify-items:center;text-align:center}
 .pilebox .lbl{font-size:12px;color:var(--muted);letter-spacing:.06em}
 .stack{width:96px;aspect-ratio:5/7;border-radius:10px;position:relative;max-width:100%}
+.stack.bag{display:grid;place-items:center}
+.stack.bag svg{width:100%;height:100%}
 .stack.back{background:repeating-linear-gradient(135deg,var(--card-back) 0 8px,var(--card-back2) 8px 16px);box-shadow:3px 3px 0 var(--line),6px 6px 0 var(--line);display:grid;place-items:center;color:#e9f1f2;font-family:var(--f-display);font-size:28px}
 .stack.empty{border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px}
 .count{font-variant-numeric:tabular-nums;font-size:13px}
@@ -302,6 +304,7 @@ const ROLES = [
   {key:'brook', name:'小澗', title:'溪流聆聽員', color:'var(--hS)', glyph:'澗', partner:'赤蛙小嚮導', bio:'耳朵很靈，光聽溪聲和蛙鳴就能猜出附近有誰。', line:'噓，先聽聽看……好，換我來翻線索！'}
 ];
 const CPU_LEVELS = {easy:{zh:'新手',know:.35}, normal:{zh:'普通',know:.65}, hard:{zh:'厲害',know:.95}};
+const BAG_SVG = `<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M22 30c-12 14-16 34-12 50 3 11 14 16 30 16s27-5 30-16c4-16 0-36-12-50z" fill="var(--card-back)"/><path d="M24 30h32l-4-8H28z" fill="var(--card-back2)"/><path d="M26 26c6 4 22 4 28 0" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><text x="40" y="70" text-anchor="middle" font-size="16" fill="#e9f1f2" font-family="LXGW WenKai TC,serif">山海</text></svg>`;
 const HAB_PER_TYPE = 5;   // 四類各五張，共 20 張
 const TOTAL_ACTIONS = 24; // 全場 24 次
 const TOOLS = {note:{zh:'觀察筆記', hint:'撿一張，再配對'}, guide:{zh:'圖鑑', hint:'看三張，挑一張'}};
@@ -380,11 +383,11 @@ const taken=()=>state.players.reduce((a,p)=>a+p.cards.length,0);
 function drawHabitat(){
   if(state.habDeck.length===0){
     state.habDeck=shuffle(state.habDiscard); state.habDiscard=[];
-    addLog('棲地牌堆用完，把棄牌洗回成新牌堆。');
+    addLog('棲地抽牌袋抽完了，把棄牌放回袋中搖勻。');
   }
   const h=state.habDeck.pop();
   state.turn={step:'choose',habitat:h,via:'draw'};
-  addLog(`${cp().name} 翻出 ${habType(h)}「${habName(habType(h))}」。`);
+  addLog(`${cp().name} 從袋中抽出 ${habType(h)}「${habName(habType(h))}」。`);
 }
 function startNote(){
   if(!state.habDiscard.length) return;
@@ -401,22 +404,22 @@ function pickNote(t){
 function startGuide(){
   useTool('guide');
   if(state.habDeck.length<3 && state.habDiscard.length){
-    state.habDeck = shuffle(state.habDiscard).concat(state.habDeck); // 洗勻補到牌堆底（陣列尾端為牌頂）
+    state.habDeck = shuffle(state.habDiscard.concat(state.habDeck)); // 棄牌放回袋中搖勻
     state.habDiscard=[];
-    addLog('牌堆不足 3 張，先把棄牌洗勻補到牌堆底。');
+    addLog('袋中不足 3 張，先把棄牌放回袋中搖勻。');
   }
   const k=Math.min(3,state.habDeck.length);
   const cards=state.habDeck.splice(state.habDeck.length-k,k).reverse();
   state.turn={step:'guide',cards,chosen:null,rest:[]};
-  addLog(`${cp().name} 使用圖鑑，查看棲地牌堆頂 ${k} 張：${cards.map(habType).join('、')}。`);
+  addLog(`${cp().name} 使用圖鑑，從袋中抽 ${k} 張：${cards.map(habType).join('、')}。`);
 }
 function pickGuide(i){
   const t=state.turn; t.chosen=t.cards[i]; t.rest=t.cards.filter((_,j)=>j!==i);
 }
 function confirmGuide(){
   const t=state.turn;
-  state.habDeck = t.rest.slice().reverse().concat(state.habDeck); // rest[0] 先放 → 最靠近底部之上；rest 順序即由上到下
-  addLog(`${cp().name} 選了 ${habType(t.chosen)}，其餘 ${t.rest.map(habType).join('、')||'無'} 放回牌堆底。`);
+  state.habDeck = shuffle(t.rest.concat(state.habDeck)); // 其餘放回袋中
+  addLog(`${cp().name} 選了 ${habType(t.chosen)}，其餘 ${t.rest.map(habType).join('、')||'無'} 放回袋中。`);
   state.turn={step:'choose',habitat:t.chosen,via:'guide'};
 }
 function useTool(k){const p=cp();const i=p.tools.indexOf(k); if(i>=0){p.tools.splice(i,1);p.used.push(k);}}
@@ -533,13 +536,13 @@ function renderSetup(){
         <button class="btn primary" data-act="start" style="font-size:17px;padding:.6em 1.6em">出發調查</button>
         <details class="rules"><summary>規則摘要</summary>
           <ol>
-            <li>公開 3 張生物卡；20 張棲地卡洗勻蓋放。不發手牌。</li>
-            <li>輪到你：翻 1 張棲地卡，從公開生物中選 1 張你認為住在這裡的動物。</li>
-            <li>翻卡背核對。正確就取得該生物卡（1 分）並補 1 張公開生物；選錯或沒有符合，本次不得分。</li>
-            <li>棲地卡放進棄牌堆，換下一位。棲地牌堆用完就把棄牌洗回。</li>
+            <li>生物卡和棲地卡各放進一個抽牌袋。從生物袋抽 3 張公開。不發手牌。</li>
+            <li>輪到你：從棲地袋抽 1 張棲地卡，從公開生物中選 1 張你認為住在這裡的動物。</li>
+            <li>翻卡背核對。正確就取得該生物卡（1 分），再從生物袋抽 1 張補上；選錯或沒有符合，本次不得分。</li>
+            <li>棲地卡放進棄牌堆，換下一位。棲地袋抽完就把棄牌放回袋中。</li>
             <li>全場 24 次行動後，或 16 張生物全部被取得時，立即結算。最高分獲勝，同分並列。</li>
           </ol>
-          <p class="muted">變化二：輪到你時，可改用 1 張工具代替正常翻牌。觀察筆記從棄牌堆挑 1 張棲地卡；圖鑑查看牌堆頂 3 張選 1 張，其餘放回牌堆底。每張工具只能用一次。</p>
+          <p class="muted">變化二：輪到你時，可改用 1 張工具代替正常抽卡。觀察筆記從棄牌堆挑 1 張棲地卡；圖鑑從棲地袋抽 3 張選 1 張，其餘放回袋中。每張工具只能用一次。</p>
         </details>
       </div>
     </div>
@@ -552,7 +555,7 @@ function stageHTML(){
   if(t.step==='start'){
     const canNote=p.tools.includes('note')&&state.habDiscard.length>0;
     return `<div class="say"><div class="avatar" style="background:${ROLES[p.role].color}">${ROLES[p.role].glyph}</div><div class="bubble"><b>${ROLES[p.role].title}・${esc(p.name)}</b>${ROLES[p.role].line}</div></div>
-      <div class="actions"><button class="btn primary" data-act="draw">翻一張棲地卡</button>
+      <div class="actions"><button class="btn primary" data-act="draw">從袋中抽一張棲地卡</button>
       ${tools&&p.tools.includes('note')?`<button class="btn" data-act="note" ${canNote?'':'disabled'} title="${canNote?'':'棄牌堆沒有卡，不能使用'}">使用觀察筆記</button>`:''}
       ${tools&&p.tools.includes('guide')?`<button class="btn" data-act="guide">使用圖鑑</button>`:''}</div>
       ${tools&&p.tools.includes('note')&&!canNote?'<span class="muted" style="font-size:13px">棄牌堆還沒有卡，觀察筆記暫時不能用。</span>':''}
@@ -565,9 +568,9 @@ function stageHTML(){
       <div class="actions"><button class="btn ghost" data-act="cancel">先不用，回去</button></div>`;
   }
   if(t.step==='guide'){
-    return `<div><b>圖鑑：</b>這 ${t.cards.length} 張只是暫時查看。選 1 張當本次棲地卡，其餘放回牌堆底。</div>
+    return `<div><b>圖鑑：</b>這 ${t.cards.length} 張只是暫時查看。選 1 張當本次棲地卡，其餘放回抽牌袋。</div>
       <div class="habrow">${t.cards.map((h,i)=>`<button class="${habCls(habType(h))}" data-act="guidepick" data-i="${i}" aria-pressed="${t.chosen===h}">${habFace(habType(h))}</button>`).join('')}</div>
-      ${t.chosen?`<div class="row"><span>放回牌堆底（由上到下）：<b>${t.rest.map(habType).join(' → ')||'無'}</b></span>${t.rest.length>1?'<button class="btn ghost" data-act="swap">交換順序</button>':''}</div>
+      ${t.chosen?`<div class="row"><span>放回抽牌袋：<b>${t.rest.map(habType).join('、')||'無'}</b></span></div>
       <div class="actions"><button class="btn primary" data-act="guideok">用 ${habType(t.chosen)} 這張</button></div>
       <span class="muted" style="font-size:13px">三張都配不到？照樣選一張，下一步按「沒有符合的動物」即可放棄，這張會進棄牌堆。</span>`:''}`;
   }
@@ -606,13 +609,13 @@ function renderGame(){
       <div class="turnbanner"><div><div class="step">輪到</div><div class="who">${p.seat?`<span class="team-tag" style="background:var(--paper);color:var(--ink)">${p.seat}</span>`:''}${esc(p.name)}<span style="font-family:var(--f-body);font-size:13px;opacity:.75">　${ROLES[p.role].title}</span></div></div>
         <div class="step">${stepTxt}　·　本人剩 ${leftFor(state.cur)} 次（含這次）</div></div>
       <div class="piles">
-        <div class="pilebox"><span class="lbl">棲地牌堆</span>${state.habDeck.length?`<div class="stack back">山海</div>`:`<div class="stack empty">空</div>`}<span class="count">${state.habDeck.length} 張</span></div>
+        <div class="pilebox"><span class="lbl">棲地抽牌袋</span>${state.habDeck.length?`<div class="stack bag">${BAG_SVG}</div>`:`<div class="stack empty">空</div>`}<span class="count">${state.habDeck.length} 張</span></div>
         <div class="pilebox"><span class="lbl">棲地棄牌堆</span>${topHab?habCard(topHab):`<div class="stack empty">空</div>`}<span class="count">${state.habDiscard.length} 張 <button class="btn ghost" style="padding:0 .6em;font-size:12px" data-act="showdiscard" ${state.habDiscard.length?'':'disabled'}>看全部</button></span></div>
         <div class="stage ${p.cpu?'cpu':''}">${p.cpu?'<div class="cpunote">電腦玩家自動進行中，請稍候…</div>':''}${stageHTML()}</div>
       </div>
       <section class="public">
         <div class="row" style="justify-content:space-between"><h2>公開生物區</h2>
-          <div class="row"><span class="muted" style="font-size:13px">生物牌堆剩 ${state.bioDeck.length} 張</span><button class="btn ghost" data-act="intro" style="font-size:13px;padding:.3em .9em">查看棲地介紹卡</button></div></div>
+          <div class="row"><span class="muted" style="font-size:13px">生物抽牌袋剩 ${state.bioDeck.length} 張</span><button class="btn ghost" data-act="intro" style="font-size:13px;padding:.3em .9em">查看棲地介紹卡</button></div></div>
         <div class="biorow">${state.publicBio.map(id=>{
           const isSel=t.selected===id;
           if(t.step==='result'&&isSel&&!t.passed) return bioCard(id,{selected:true,flipped:!flipNow}).replace('class="bio','class="bio to-flip');
