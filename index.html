@@ -283,6 +283,8 @@ button.chip{cursor:pointer;font:inherit;font-size:11.5px;color:var(--ink)}
 .admin .fhead button{font-size:12px;padding:0 .7em}
 .adminbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--paper);border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
 .adminlink{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;padding:0;margin-top:10px}
+.map.warmmap{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+@media (max-width:760px){.map.warmmap{grid-template-columns:minmax(0,1fr)!important}}
 .biowrap{display:grid;gap:6px;justify-items:center;align-content:start;min-width:0}
 .bioen{font-weight:700;font-size:15px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 @media (max-width:560px){.bioen{font-size:12px}}
@@ -376,6 +378,7 @@ const TEXT = {
 };
 const CPU_LEVELS = {easy:{zh:'新手',know:.35}, normal:{zh:'普通',know:.65}, hard:{zh:'厲害',know:.95}};
 const BAG_SVG = `<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M22 30c-12 14-16 34-12 50 3 11 14 16 30 16s27-5 30-16c4-16 0-36-12-50z" fill="var(--card-back)"/><path d="M24 30h32l-4-8H28z" fill="var(--card-back2)"/><path d="M26 26c6 4 22 4 28 0" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><text x="40" y="70" text-anchor="middle" font-size="16" fill="#e9f1f2" font-family="LXGW WenKai TC,serif">山海</text></svg>`;
+const PEEK_N = 2;        // 請教夥伴每人每局次數
 const PUBLIC_N = 4;      // 公開生物區張數
 const HAB_PER_TYPE = 5;   // 四類各五張，共 20 張
 const TOTAL_ACTIONS = 24; // 全場 24 次
@@ -427,7 +430,7 @@ function newGame(){
   const n = mode==='team'?4:count;
   let players = Array.from({length:n},(_,i)=>{const cpu=!!(state.setup.cpu||[])[i]; const kp=CPU_LEVELS[state.setup.level||'normal'].know;
     return {name:cpu?ROLES[roles[i]].name:((names[i]||'').trim()||ROLES[roles[i]].name),role:roles[i],cpu,
-      know:cpu?Object.fromEntries(CREATURES.map(c=>[c.id,Math.random()<kp?c.hab:null])):null,cards:[],tools:[],used:[],peek:state.setup.beginner?1:0,owner:net.role==='host'?(state.setup.owner[i]||'host'):undefined};});
+      know:cpu?Object.fromEntries(CREATURES.map(c=>[c.id,Math.random()<kp?c.hab:null])):null,cards:[],tools:[],used:[],peek:state.setup.beginner?PEEK_N:0,owner:net.role==='host'?(state.setup.owner[i]||'host'):undefined};});
   if(mode==='team') players.forEach((p,i)=>{p.team=i%2===0?'A':'B'; p.seat=(i%2===0?'A':'B')+(i<2?1:2);});
   if(mode==='tools'){
     if(n===2){players.forEach(p=>p.tools=['note','guide']);}
@@ -443,6 +446,7 @@ function newGame(){
   };
   state.first=state.cur;
   addLog(`隨機決定由 ${state.players[state.cur].name} 先開始，順時針輪流。`);
+  if(state.beginner) state.phase='warmup';
   render();
 }
 function addLog(s){state.log.unshift(s); if(state.log.length>60) state.log.pop();}
@@ -572,6 +576,7 @@ function render(){
   else if(state.phase==='setup'&&net.role==='guest') app.innerHTML=renderLobby();
   else if(state.phase==='setup') app.innerHTML=renderSetup();
   else if(state.phase==='turn') app.innerHTML=renderGame();
+  else if(state.phase==='warmup') app.innerHTML=renderWarmup();
   else app.innerHTML=renderEnd();
   setTimeout(scheduleCpu,0);
   if(net.role==='host') hostSync();
@@ -618,7 +623,7 @@ function renderSetup(){
         </div>
         <div class="field"><span class="lbl">新手輔助</span>
           <div class="seg"><button data-act="beginner" data-v="1" aria-pressed="${!!s.beginner}">開啟</button><button data-act="beginner" data-v="0" aria-pressed="${!s.beginner}">關閉</button></div>
-          <span class="muted" style="font-size:13px">開啟後有兩個幫手：配對時會顯示「居民線索」，每人還有 1 次「請教夥伴」，可以偷看一張公開生物的卡背。建議前幾局開著。</span>
+          <span class="muted" style="font-size:13px">開啟後有三個幫手：開局先一起「認識居民」1 分鐘；配對時會顯示「居民線索」；每人還有 2 次「請教夥伴」，可以偷看一張公開生物的卡背。建議前幾局開著。</span>
         </div>
         <div class="field"><span class="lbl">玩法</span>
           <div class="variants">${Object.entries(VARIANTS).map(([k,v])=>`<button class="variant" data-act="mode" data-m="${k}" aria-pressed="${s.mode===k}"><span class="dot"></span><span><b>${v.zh}</b><small>${v.desc}</small></span></button>`).join('')}</div>
@@ -664,7 +669,7 @@ function stageHTML(){
     <div class="muted" style="font-size:12px;margin-top:6px">點卡片可以放大查看。</div></div></div>`;
   const clue = state.beginner&&state.mode!=='english'?`<div class="cluebox"><b>居民線索</b>${esc(H.clue)}</div>`:'';
   if(t.step==='choose'){
-    const peekBtn = state.beginner&&p.peek>0?`<button class="btn ${t.peekMode?'primary':''}" data-act="peek">${t.peekMode?'點一張生物偷看卡背（再按取消）':'請教夥伴（偷看 1 張卡背）'}</button>`:'';
+    const peekBtn = state.beginner&&p.peek>0?`<button class="btn ${t.peekMode?'primary':''}" data-act="peek">${t.peekMode?'點一張生物偷看卡背（再按取消）':`請教夥伴（偷看 1 張卡背，剩 ${p.peek} 次）`}</button>`:'';
     const toolRow=canSwap()&&p.tools.length?`<div class="cluebox"><b>變化二・工具</b>不想用這張棲地卡？可以用 1 張工具換掉它（這回合只能用一張）。<div class="toolrow" style="margin-top:8px">${[...new Set(p.tools)].map(k=>`<div class="toolpick"><button class="toolcard" data-act="${k}" aria-label="使用${TOOLS[k].zh}"><img src="${TOOLS[k].img}" alt="${TOOLS[k].zh}工具卡"></button><span>${k==='note'?'這張放進棄牌區，再從棄牌區挑 1 張':'這張放進棄牌區，再從袋中抽 3 張選 1 張'}</span><button class="btn ghost" data-act="viewtool" data-k="${k}" style="font-size:12px;padding:.1em .7em">放大看</button></div>`).join('')}</div></div>`:'';
     const retry=t.wrong?`<div class="result no">「${esc(BIO[t.wrong].zh)}」的卡背是 ${BIO[t.wrong].hab}「${esc(HABITATS[BIO[t.wrong].hab].zh)}」，不是 ${ht}。<b>再選一次！</b>從其他公開生物中再選一張，選對一樣得 1 分。</div>`:'';
     return (state.mode==='english'||t.wrong?'':say)+card+retry+clue+toolRow+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點上方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在上方選一張生物'}</button>
@@ -715,7 +720,7 @@ function renderGame(){
         const left=leftFor(i);
         return `<div class="player ${i===state.cur?'cur':''}"><div class="top"><span class="nm"><span class="avatar xs" style="background:${ROLES[x.role].color}">${ROLES[x.role].glyph}</span>${x.seat?`<span class="team-tag">${x.seat}</span>`:''}${esc(x.name)}${x.cpu?'<span class="cpu-tag">電腦</span>':''}</span><span class="sc">${x.cards.length}</span></div>
         <div class="meta">${ROLES[x.role].title}　·　剩 ${left} 次${x.seat?'　·　'+x.team+' 隊':''}</div>
-        ${state.beginner?`<div class="chips"><button class="chip ${x.peek>0?'tool':'used'}" data-act="viewpartner" data-r="${x.role}" title="看請教夥伴卡">請教夥伴</button></div>`:''}
+        ${state.beginner?`<div class="chips"><button class="chip ${x.peek>0?'tool':'used'}" data-act="viewpartner" data-r="${x.role}" title="看請教夥伴卡">請教夥伴 ×${x.peek}</button></div>`:''}
         ${state.mode==='tools'?`<div class="chips">${x.tools.map(k=>`<button class="chip tool" data-act="viewtool" data-k="${k}">${TOOLS[k].zh}</button>`).join('')}${x.used.map(k=>`<span class="chip used">${TOOLS[k].zh}</span>`).join('')}</div>`:''}
         ${x.cards.length?`<div class="chips">${x.cards.map(id=>`<button class="chip" data-act="viewcard" data-id="${id}" title="看卡片">${esc(BIO[id].zh)}</button>`).join('')}</div>`:''}</div>`;}).join('')}
       <div class="sidepiles">
@@ -728,6 +733,13 @@ function renderGame(){
   </div>`;
 }
 
+function renderWarmup(){
+  const map='CFMS'.split('').map(t=>`<div class="col ${t}"><b>${t}　${HABITATS[t].village}・${esc(HABITATS[t].zh)}</b><div class="minirow">${CREATURES.filter(c=>c.hab===t).map(c=>`<div class="biowrap">${bioCard(c.id,{free:true})}<div class="bioen" lang="en" style="font-size:12px;font-weight:500">${esc(c.en)}</div></div>`).join('')}</div></div>`).join('');
+  return netBar()+`<div class="topbar"><div><h1>開局暖身：認識居民</h1><span class="muted" style="font-size:13px">新手輔助・${VARIANTS[state.mode].zh}</span></div>
+    ${net.role==='guest'?'<span class="muted">等房主按「開始調查」…</span>':'<button class="btn primary" data-act="warmupdone" style="font-size:17px">看好了，開始調查</button>'}</div>
+  <div class="result neutral" style="margin-bottom:12px">大家一起花 1 分鐘，看看每種動物住在哪個棲地。點卡片可以翻面看卡背。開始後，這些卡會收回生物抽牌袋，要靠記憶和線索來配對喔！</div>
+  <div class="map warmmap">${map}</div>`;
+}
 function renderEnd(){
   const ps=state.players;
   let rows;
@@ -801,6 +813,7 @@ document.addEventListener('click',e=>{
     case 'mode': state.setup.mode=b.dataset.m; if(b.dataset.m==='team') state.setup.count=4; break;
     case 'start': newGame(); return;
     case 'again': newGame(); return;
+    case 'warmupdone': if(state.phase==='warmup'&&net.role!=='guest'){ state.phase='turn'; addLog('暖身結束，開始調查！'); } break;
     case 'quit': if(net.role==='guest'){ leaveRoom(); break; } state={phase:'setup',setup:state.setup}; break;
     case 'flipfree': b.classList.toggle('flipped'); return;
     case 'viewcard': cardModal(b.dataset.id); return;
