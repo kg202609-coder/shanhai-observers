@@ -355,7 +355,7 @@ const TEXT = {
  "rules": [
   "生物卡和棲地卡各放進一個抽牌袋。從生物袋抽 4 張公開。不發手牌。",
   "輪到你：從棲地袋抽 1 張棲地卡，從公開生物中選 1 張你認為住在這裡的動物。",
-  "翻卡背核對。正確就取得該生物卡（1 分），再從生物袋抽 1 張補上；選錯或沒有符合，本次不得分。",
+  "翻卡背核對。正確就取得該生物卡（1 分），再從生物袋抽 1 張補上。選錯可以再選一次（那張卡翻背讓大家看答案）；第二次也錯或沒有符合，本次不得分。",
   "棲地卡放進棄牌堆，換下一位。棲地袋抽完就把棄牌放回袋中。",
   "全場 24 次行動後，或 16 張生物全部被取得時，立即結算。最高分獲勝，同分並列。"
  ],
@@ -499,14 +499,19 @@ function doPeek(id){ const p=cp(); if(p.peek<=0) return; p.peek--; state.turn.pe
   addLog(`${p.name} 請教夥伴，偷看了「${BIO[id].zh}」的卡背。`); }
 function peekModal(id){ const c=BIO[id];
   openModal(`<div class="zoomwrap"><div class="eyebrow">請教夥伴・只有你能看</div><img src="${esc(c.back)}" alt="${esc(c.zh)} 卡背" style="max-height:60vh"><div><b>${esc(c.zh)}</b> 的卡背：${c.hab}　${esc(HABITATS[c.hab].zh)}</div><span class="muted" style="font-size:13px">記住了就關閉，卡片會翻回正面。接著照常選卡配對。</span></div>`); }
-function selectBio(id){ if(state.turn.step!=='choose')return; state.turn.selected = state.turn.selected===id?null:id; }
+function selectBio(id){ if(state.turn.step!=='choose'||state.turn.wrong===id)return; state.turn.selected = state.turn.selected===id?null:id; }
 function check(){
   const t=state.turn; if(!t.selected) return;
   const c=BIO[t.selected]; const ok = c.hab===habType(t.habitat);
-  t.step='result'; t.ok=ok; t.passed=false; flipNow=true;
-  if(ok) addLog(`${cp().name} 選「${c.zh}」配 ${habType(t.habitat)}，翻背核對：正確！得 1 分。`);
-  else { addLog(`${cp().name} 選「${c.zh}」配 ${habType(t.habitat)}，翻背核對：答案是 ${c.hab}，本次不得分。`);
-    state.players.forEach(x=>{ if(x.cpu) x.know[c.id]=c.hab; }); }
+  flipNow=true;
+  if(ok){ t.step='result'; t.ok=true; t.passed=false;
+    addLog(`${cp().name} 選「${c.zh}」配 ${habType(t.habitat)}，翻背核對：正確！得 1 分。${t.wrong?'（第二次選對）':''}`); return; }
+  state.players.forEach(x=>{ if(x.cpu) x.know[c.id]=c.hab; });
+  if(!t.wrong && state.publicBio.length>1){ // 答錯可以再選一次
+    addLog(`${cp().name} 選「${c.zh}」配 ${habType(t.habitat)}，翻背核對：答案是 ${c.hab}。再選一次！`);
+    t.wrong=c.id; t.selected=null; t.peekMode=false; return; }
+  t.step='result'; t.ok=false; t.passed=false;
+  addLog(`${cp().name} 選「${c.zh}」配 ${habType(t.habitat)}，翻背核對：答案是 ${c.hab}，本次不得分。`);
 }
 function pass(){
   const t=state.turn; t.step='result'; t.ok=false; t.passed=true; t.selected=null;
@@ -658,15 +663,16 @@ function stageHTML(){
   const clue = state.beginner&&state.mode!=='english'?`<div class="cluebox"><b>居民線索</b>${esc(H.clue)}</div>`:'';
   if(t.step==='choose'){
     const peekBtn = state.beginner&&p.peek>0?`<button class="btn ${t.peekMode?'primary':''}" data-act="peek">${t.peekMode?'點一張生物偷看卡背（再按取消）':'請教夥伴（偷看 1 張卡背）'}</button>`:'';
-    return (state.mode==='english'?'':say)+card+clue+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點上方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在上方選一張生物'}</button>
+    const retry=t.wrong?`<div class="result no">「${esc(BIO[t.wrong].zh)}」的卡背是 ${BIO[t.wrong].hab}「${esc(HABITATS[BIO[t.wrong].hab].zh)}」，不是 ${ht}。<b>再選一次！</b>從其他公開生物中再選一張，選對一樣得 1 分。</div>`:'';
+    return (state.mode==='english'||t.wrong?'':say)+card+retry+clue+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點上方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在上方選一張生物'}</button>
       <button class="btn ghost" data-act="pass">沒有符合的動物</button>${peekBtn}</div>
       <span class="muted" style="font-size:13px">點一張生物卡選擇，再點一次就會翻面核對。</span>`;
   }
   // result
   let msg;
   if(t.passed) msg=`<div class="result neutral">本次不配對，不得分。${ht} 卡放進棄牌堆。</div>`;
-  else if(t.ok){ const c=BIO[t.selected]; msg=`<div class="result ok">配對正確！「${esc(c.zh)}」的紀錄找回來了，${esc(p.name)} 得 1 分。${c.info?'<br>'+esc(c.info):''}</div>`; }
-  else { const c=BIO[t.selected]; msg=`<div class="result no">卡背答案是 ${c.hab}「${esc(HABITATS[c.hab].zh)}」，不是 ${ht}。本次不得分，「${esc(c.zh)}」翻回正面留在公開區。</div>`; }
+  else if(t.ok){ const c=BIO[t.selected]; msg=`<div class="result ok">${t.wrong?'第二次選對！':''}配對正確！「${esc(c.zh)}」的紀錄找回來了，${esc(p.name)} 得 1 分。${c.info?'<br>'+esc(c.info):''}</div>`; }
+  else { const c=BIO[t.selected]; msg=`<div class="result no">卡背答案是 ${c.hab}「${esc(HABITATS[c.hab].zh)}」，不是 ${ht}。兩次都沒選中，本次不得分。${t.wrong?`「${esc(BIO[t.wrong].zh)}」和`:''}「${esc(c.zh)}」翻回正面留在公開區。</div>`; }
   const last = state.actionsDone+1>=TOTAL_ACTIONS || (t.ok && taken()+1>=CREATURES.length);
   return card+msg+`<div class="actions"><button class="btn primary" data-act="next">${last?'看結算':'換下一位'}</button></div>`;
 }
@@ -690,7 +696,9 @@ function renderGame(){
           <div class="row"><span class="muted" style="font-size:13px"><img class="minibag" src="cards/bag.png" alt="">生物抽牌袋剩 ${state.bioDeck.length} 張</span><button class="btn ghost" data-act="intro" style="font-size:13px;padding:.3em .9em">查看棲地介紹卡</button></div></div>
         <div class="biorow">${state.publicBio.map(id=>{
           const isSel=t.selected===id;
-          const card=(t.step==='result'&&isSel&&!t.passed)?bioCard(id,{selected:true,flipped:!flipNow}).replace('class="bio','class="bio to-flip'):bioCard(id,{selectable:t.step==='choose',selected:isSel});
+          const card=(t.step==='result'&&isSel&&!t.passed)?bioCard(id,{selected:true,flipped:!flipNow}).replace('class="bio','class="bio to-flip')
+            :t.wrong===id?(t.step==='choose'&&flipNow?bioCard(id,{}).replace('class="bio','class="bio to-flip'):bioCard(id,{flipped:true}))
+            :bioCard(id,{selectable:t.step==='choose',selected:isSel});
           return state.mode==='english'?`<div class="biowrap">${card}<div class="bioen" lang="en">${esc(BIO[id].en)}</div></div>`:card;
         }).join('')}${Array.from({length:PUBLIC_N-state.publicBio.length},()=>`<div class="slot-empty">已無生物可補</div>`).join('')}</div>
       </section>
@@ -815,7 +823,7 @@ function applyAct(a,ds){
     case 'guidepick': if(t.step==='guide') pickGuide(+ds.i); break;
     case 'swap': if(t.rest) t.rest.reverse(); break;
     case 'guideok': if(t.step==='guide'&&t.chosen) confirmGuide(); break;
-    case 'select': if(t.step!=='choose'||!state.publicBio.includes(ds.id)) break;
+    case 'select': if(t.step!=='choose'||!state.publicBio.includes(ds.id)||t.wrong===ds.id) break;
       if(t.peekMode){ doPeek(ds.id); return {peek:ds.id}; }
       if(t.selected===ds.id){ check(); break; } selectBio(ds.id); break;
     case 'check': if(t.step==='choose'&&t.selected) check(); break;
@@ -996,7 +1004,7 @@ function guestRecv(d){
   if(!d||typeof d!=='object') return;
   if(d.t==='state'){
     const old=state; state=d.state; if(!state.setup.owner) state.setup.owner=[];
-    if(old.phase==='turn'&&state.phase==='turn'&&old.turn&&old.turn.step!=='result'&&state.turn.step==='result'&&!state.turn.passed) flipNow=true;
+    if(old.phase==='turn'&&state.phase==='turn'&&old.turn&&((old.turn.step!=='result'&&state.turn.step==='result'&&!state.turn.passed)||(state.turn.wrong&&old.turn.wrong!==state.turn.wrong))) flipNow=true;
     if(old.phase==='join') $('#modal-root').innerHTML='';
     render(); return;
   }
