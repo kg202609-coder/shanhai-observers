@@ -359,7 +359,7 @@ const TEXT = {
   "棲地卡放進棄牌堆，換下一位。棲地袋抽完就把棄牌放回袋中。",
   "全場 24 次行動後，或 16 張生物全部被取得時，立即結算。最高分獲勝，同分並列。"
  ],
- "rulesNote": "變化二：輪到你時，可改用 1 張工具代替正常抽卡。觀察筆記從棄牌堆挑 1 張棲地卡；圖鑑從棲地袋抽 3 張選 1 張，其餘放回袋中。每張工具只能用一次。",
+ "rulesNote": "變化二：先從袋中抽棲地卡。不想用這張時，可以用 1 張工具換掉它：抽到的卡放進棄牌區，觀察筆記從棄牌區挑 1 張；圖鑑從棲地袋抽 3 張選 1 張，其餘放回袋中。每回合最多用 1 張，每張工具只能用一次。",
  "thanksTitle": "動物村的感謝信",
  "thanks": [
   "親愛的山海觀察隊：",
@@ -383,7 +383,7 @@ const TOOLS = {note:{zh:'觀察筆記', hint:'撿一張，再配對', img:'cards
 const VARIANTS = {
   basic:{zh:'基本版', desc:'抽棲地卡，從四張公開生物中選一張配對。'},
   english:{zh:'變化一　英文單字配對', desc:'玩法不變，棲地卡改用英文面。'},
-  tools:{zh:'變化二　觀察筆記與圖鑑', desc:'每位玩家拿到工具卡，可用一次行動改用工具取得棲地卡。'}
+  tools:{zh:'變化二　觀察筆記與圖鑑', desc:'先抽棲地卡，不想用這張時，可以用工具換一張。'}
 };
 const BIO = Object.fromEntries(CREATURES.map(c=>[c.id,c]));
 const HCOL = {C:'var(--hC)',F:'var(--hF)',M:'var(--hM)',S:'var(--hS)'};
@@ -460,9 +460,11 @@ function drawHabitat(){
   state.turn={step:'choose',habitat:h,via:'draw'};
   addLog(`${cp().name} 從袋中抽出 ${habType(h)}「${habName(habType(h))}」。`);
 }
-function startNote(){
-  if(!state.habDiscard.length) return;
-  state.turn={step:'note'};
+const canSwap=()=>{ const t=state.turn; return state.mode==='tools'&&t.step==='choose'&&t.via==='draw'&&!t.wrong; };
+function startNote(){ // 先抽卡；不想用這張，就把它放進棄牌區，再從棄牌區挑 1 張
+  if(!canSwap()||!cp().tools.includes('note')) return;
+  const orig=state.turn.habitat; state.habDiscard.push(orig);
+  state.turn={step:'note',orig};
 }
 function pickNote(t){
   let i=-1; for(let k=state.habDiscard.length-1;k>=0;k--){ if(habType(state.habDiscard[k])===t){i=k;break;} }
@@ -470,9 +472,11 @@ function pickNote(t){
   const h=state.habDiscard.splice(i,1)[0];
   useTool('note');
   state.turn={step:'choose',habitat:h,via:'note'};
-  addLog(`${cp().name} 使用觀察筆記，從棄牌堆撿回 ${t}「${habName(t)}」。`);
+  addLog(`${cp().name} 使用觀察筆記，換掉剛抽的卡，從棄牌堆撿回 ${t}「${habName(t)}」。`);
 }
-function startGuide(){
+function startGuide(){ // 先抽卡；不想用這張，就把它放進棄牌區，再從袋中抽 3 張選 1 張
+  if(!canSwap()||!cp().tools.includes('guide')) return;
+  state.habDiscard.push(state.turn.habitat);
   useTool('guide');
   if(state.habDeck.length<3 && state.habDiscard.length){
     state.habDeck = shuffle(state.habDiscard.concat(state.habDeck)); // 棄牌放回袋中搖勻
@@ -482,7 +486,7 @@ function startGuide(){
   const k=Math.min(3,state.habDeck.length);
   const cards=state.habDeck.splice(state.habDeck.length-k,k).reverse();
   state.turn={step:'guide',cards,chosen:null,rest:[]};
-  addLog(`${cp().name} 使用圖鑑，從袋中抽 ${k} 張：${cards.map(habType).join('、')}。`);
+  addLog(`${cp().name} 使用圖鑑，換掉剛抽的卡，從袋中抽 ${k} 張：${cards.map(habType).join('、')}。`);
 }
 function pickGuide(i){
   const t=state.turn; t.chosen=t.cards[i]; t.rest=t.cards.filter((_,j)=>j!==i);
@@ -533,7 +537,7 @@ function endTurn(){
   state.turn={step:'start'};
   render();
 }
-function cancelNote(){ state.turn={step:'start'}; }
+function cancelNote(){ const o=state.turn.orig; if(!o) return; const i=state.habDiscard.lastIndexOf(o); if(i>=0) state.habDiscard.splice(i,1); state.turn={step:'choose',habitat:o,via:'draw'}; }
 
 /* ---------- render: cards ---------- */
 const enOnly=()=>state.mode==='english'&&state.phase==='turn';
@@ -634,18 +638,16 @@ function renderSetup(){
 function stageHTML(){
   const t=state.turn, p=cp(), tools=state.mode==='tools';
   if(t.step==='start'){
-    const canNote=p.tools.includes('note')&&state.habDiscard.length>0;
     return `<div class="say"><div class="avatar" style="background:${ROLES[p.role].color}">${ROLES[p.role].glyph}</div><div class="bubble"><b>${ROLES[p.role].title}・${esc(p.name)}</b>${ROLES[p.role].line}</div></div>
-      ${tools&&p.tools.length?`<div class="toolrow">${[...new Set(p.tools)].map(k=>{const dis=k==='note'&&!canNote;return `<div class="toolpick"><button class="toolcard" data-act="${k}" ${dis?'disabled':''} aria-label="使用${TOOLS[k].zh}"><img src="${TOOLS[k].img}" alt="${TOOLS[k].zh}工具卡"></button><span>${dis?'棄牌堆沒卡，暫時不能用':'點卡片使用'+TOOLS[k].zh}</span><button class="btn ghost" data-act="viewtool" data-k="${k}" style="font-size:12px;padding:.1em .7em">放大看</button></div>`}).join('')}</div>`:''}
       <div class="actions"><button class="btn primary" data-act="draw">從袋中抽一張棲地卡</button>
 </div>
-      ${tools&&!p.tools.length?'<span class="muted" style="font-size:13px">你的工具都用完了。</span>':''}`;
+      ${tools?`<span class="muted" style="font-size:13px">${p.tools.length?'先抽卡。抽到後如果不想用這張，可以用工具換一張。':'你的工具都用完了。'}</span>`:''}`;
   }
   if(t.step==='note'){
     const counts={};state.habDiscard.forEach(h=>counts[habType(h)]=(counts[habType(h)]||0)+1);
-    return `<div><b>觀察筆記：</b>從棲地棄牌堆挑 1 張。</div>
+    return `<div><b>觀察筆記：</b>剛抽的卡已放進棄牌區。從棄牌區挑 1 張當這回合的棲地卡。</div>
       <div class="habrow">${Object.keys(counts).sort().map(k=>`<div class="habpick"><button class="${habCls(k)}" data-act="notepick" data-t="${k}" aria-label="撿回 ${k} ${esc(HABITATS[k].zh)}">${habFace(k)}</button><span>${k} ×${counts[k]}</span></div>`).join('')}</div>
-      <div class="actions"><button class="btn ghost" data-act="cancel">先不用，回去</button></div>`;
+      <div class="actions"><button class="btn ghost" data-act="cancel">先不用，拿回剛抽的卡</button></div>`;
   }
   if(t.step==='guide'){
     return `<div><b>圖鑑：</b>這 ${t.cards.length} 張只是暫時查看。選 1 張當本次棲地卡，其餘放回抽牌袋。</div>
@@ -663,8 +665,9 @@ function stageHTML(){
   const clue = state.beginner&&state.mode!=='english'?`<div class="cluebox"><b>居民線索</b>${esc(H.clue)}</div>`:'';
   if(t.step==='choose'){
     const peekBtn = state.beginner&&p.peek>0?`<button class="btn ${t.peekMode?'primary':''}" data-act="peek">${t.peekMode?'點一張生物偷看卡背（再按取消）':'請教夥伴（偷看 1 張卡背）'}</button>`:'';
+    const toolRow=canSwap()&&p.tools.length?`<div class="cluebox"><b>變化二・工具</b>不想用這張棲地卡？可以用 1 張工具換掉它（這回合只能用一張）。<div class="toolrow" style="margin-top:8px">${[...new Set(p.tools)].map(k=>`<div class="toolpick"><button class="toolcard" data-act="${k}" aria-label="使用${TOOLS[k].zh}"><img src="${TOOLS[k].img}" alt="${TOOLS[k].zh}工具卡"></button><span>${k==='note'?'這張放進棄牌區，再從棄牌區挑 1 張':'這張放進棄牌區，再從袋中抽 3 張選 1 張'}</span><button class="btn ghost" data-act="viewtool" data-k="${k}" style="font-size:12px;padding:.1em .7em">放大看</button></div>`).join('')}</div></div>`:'';
     const retry=t.wrong?`<div class="result no">「${esc(BIO[t.wrong].zh)}」的卡背是 ${BIO[t.wrong].hab}「${esc(HABITATS[BIO[t.wrong].hab].zh)}」，不是 ${ht}。<b>再選一次！</b>從其他公開生物中再選一張，選對一樣得 1 分。</div>`:'';
-    return (state.mode==='english'||t.wrong?'':say)+card+retry+clue+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點上方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在上方選一張生物'}</button>
+    return (state.mode==='english'||t.wrong?'':say)+card+retry+clue+toolRow+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點上方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在上方選一張生物'}</button>
       <button class="btn ghost" data-act="pass">沒有符合的動物</button>${peekBtn}</div>
       <span class="muted" style="font-size:13px">點一張生物卡選擇，再點一次就會翻面核對。</span>`;
   }
@@ -816,10 +819,10 @@ function applyAct(a,ds){
   switch(a){
     case 'peek': if(t.step==='choose'&&cp().peek>0) t.peekMode=!t.peekMode; break;
     case 'draw': if(t.step==='start') drawHabitat(); break;
-    case 'note': if(t.step==='start'&&cp().tools.includes('note')) startNote(); break;
+    case 'note': startNote(); break;
     case 'notepick': if(t.step==='note') pickNote(ds.t); break;
-    case 'cancel': cancelNote(); break;
-    case 'guide': if(t.step==='start'&&cp().tools.includes('guide')) startGuide(); break;
+    case 'cancel': if(t.step==='note') cancelNote(); break;
+    case 'guide': startGuide(); break;
     case 'guidepick': if(t.step==='guide') pickGuide(+ds.i); break;
     case 'swap': if(t.rest) t.rest.reverse(); break;
     case 'guideok': if(t.step==='guide'&&t.chosen) confirmGuide(); break;
@@ -850,15 +853,14 @@ function knownTypes(p){ return new Set(state.publicBio.filter(id=>p.know[id]).ma
 function cpuStep(){
   if(state.phase!=='turn') return;
   const p=cp(), t=state.turn;
-  if(t.step==='start'){
-    const kt=knownTypes(p), left=leftFor(state.cur);
-    if(state.mode==='tools'){
-      const ht=p.tools.includes('note')&&state.habDiscard.map(habType).find(x=>kt.has(x));
-      if(ht){ startNote(); pickNote(ht); return render(); }
-      if(p.tools.includes('guide')&&(left<=p.tools.length||Math.random()<.4)){ startGuide(); return render(); }
-      if(p.tools.includes('note')&&state.habDiscard.length&&left<=p.tools.length){ startNote(); pickNote(habType(state.habDiscard[state.habDiscard.length-1])); return render(); }
+  if(t.step==='start'){ drawHabitat(); return render(); }
+  if(t.step==='choose'&&canSwap()&&!t.selected&&p.tools.length){
+    const kt=knownTypes(p), ht=habType(t.habitat), left=leftFor(state.cur);
+    if(!kt.has(ht)){
+      const nt=p.tools.includes('note')&&state.habDiscard.concat([t.habitat]).map(habType).find(x=>kt.has(x));
+      if(nt){ startNote(); pickNote(nt); return render(); }
+      if(p.tools.includes('guide')&&(kt.size>0||left<=p.tools.length||Math.random()<.4)){ startGuide(); return render(); }
     }
-    drawHabitat(); return render();
   }
   if(t.step==='guide'){
     const kt=knownTypes(p); let i=t.cards.findIndex(h=>kt.has(habType(h))); if(i<0) i=0;
