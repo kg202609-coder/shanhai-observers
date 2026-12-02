@@ -732,7 +732,7 @@ function renderEnd(){
     <h2 style="margin-top:22px;font-size:20px">動物村生態地圖</h2>
     <p class="muted" style="font-size:13px;margin:4px 0 0">點卡片可以翻面看英文名稱與棲地。遊戲採用各動物的「代表棲地」，不代表牠們只能生活在這個環境。</p>
     <div class="map">${map}</div></div>
-  <div class="letter"><h3>${esc(TEXT.thanksTitle)}</h3>${TEXT.thanks.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sign">${esc(TEXT.thanksSign)}</p></div></div>`;
+  <div class="letterwrap"><div class="letter paper"><h3>${esc(TEXT.thanksTitle)}</h3>${TEXT.thanks.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sign">${esc(TEXT.thanksSign)}</p></div></div></div>`;
 }
 
 /* ---------- modals ---------- */
