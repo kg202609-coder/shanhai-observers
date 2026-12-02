@@ -558,7 +558,7 @@ function habCard(id_or_t, cls=''){
 }
 function bioCard(id,{selectable=false,selected=false,flipped=false,free=false,cls=''}={}){
   const c=BIO[id]; const h=HABITATS[c.hab];
-  const front=c.img?`<div class="face front imgface"><img src="${esc(c.img)}" alt="${esc(c.zh)} 正面"></div>`
+  const front=c.img?`<div class="face front imgface"><img src="${esc(c.img)}" alt="${esc(c.zh)} ${esc(c.en)} 正面"></div>`
     :`<div class="face front"><div class="art">${placeholderArt(c)}</div><div class="cap"><div class="zh">${esc(c.zh)}</div><div class="en">${esc(c.en)}</div></div></div>`;
   const back=c.back?`<div class="face back imgface"><img src="${esc(c.back)}" alt="${esc(c.en)} 背面：${c.hab} ${esc(h.zh)}"></div>`
     :`<div class="face back ${c.hab}"><span class="ans">卡背答案</span>${habIcon(c.hab)}<span class="code">${c.hab}</span><span class="hn">${esc(h.zh)}<br><small>${esc(h.en)}</small></span></div>`;
@@ -707,7 +707,7 @@ function renderGame(){
           const card=(t.step==='result'&&isSel&&!t.passed)?bioCard(id,{selected:true,flipped:!flipNow}).replace('class="bio','class="bio to-flip')
             :t.wrong===id?(t.step==='choose'&&flipNow?bioCard(id,{}).replace('class="bio','class="bio to-flip'):bioCard(id,{flipped:true}))
             :bioCard(id,{selectable:t.step==='choose',selected:isSel});
-          return state.mode==='english'?`<div class="biowrap">${card}<div class="bioen" lang="en">${esc(BIO[id].en)}</div></div>`:card;
+          return card;
         }).join('')}${Array.from({length:PUBLIC_N-state.publicBio.length},()=>`<div class="slot-empty">已無生物可補</div>`).join('')}</div>
       </section>
       <div class="piles">
@@ -734,7 +734,7 @@ function renderGame(){
 }
 
 function renderWarmup(){
-  const map='CFMS'.split('').map(t=>`<div class="col ${t}"><b>${t}　${HABITATS[t].village}・${esc(HABITATS[t].zh)}</b><div class="minirow">${CREATURES.filter(c=>c.hab===t).map(c=>`<div class="biowrap">${bioCard(c.id,{free:true})}<div class="bioen" lang="en" style="font-size:12px;font-weight:500">${esc(c.en)}</div></div>`).join('')}</div></div>`).join('');
+  const map='CFMS'.split('').map(t=>`<div class="col ${t}"><b>${t}　${HABITATS[t].village}・${esc(HABITATS[t].zh)}</b><div class="minirow">${CREATURES.filter(c=>c.hab===t).map(c=>`<div class="biowrap">${bioCard(c.id,{free:true})}</div>`).join('')}</div></div>`).join('');
   return netBar()+`<div class="topbar"><div><h1>開局暖身：認識居民</h1><span class="muted" style="font-size:13px">新手輔助・${VARIANTS[state.mode].zh}</span></div>
     ${net.role==='guest'?'<span class="muted">等房主按「開始調查」…</span>':'<button class="btn primary" data-act="warmupdone" style="font-size:17px">看好了，開始調查</button>'}</div>
   <div class="result neutral" style="margin-bottom:12px">大家一起花 1 分鐘，看看每種動物住在哪個棲地。點卡片可以翻面看卡背。開始後，這些卡會收回生物抽牌袋，要靠記憶和線索來配對喔！</div>
@@ -756,7 +756,7 @@ function renderEnd(){
     <div class="row">${net.role==='guest'?'<span class="muted">等房主決定要不要再玩一局。</span><button class="btn" data-act="quit">離開房間</button>':'<button class="btn primary" data-act="again">同樣設定再玩一局</button><button class="btn" data-act="quit">回到設定</button>'}</div></div>
   <div class="ending"><div><div class="rank">${rows}</div>
     <h2 style="margin-top:22px;font-size:20px">動物村生態地圖</h2>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">點卡片可以翻面看英文名稱與棲地。遊戲採用各動物的「代表棲地」，不代表牠們只能生活在這個環境。</p>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">卡片正面有中英文名稱，點卡片可以翻面看棲地。遊戲採用各動物的「代表棲地」，不代表牠們只能生活在這個環境。</p>
     <div class="map">${map}</div></div>
   <div class="letterwrap"><div class="letter paper"><h3>${esc(TEXT.thanksTitle)}</h3>${TEXT.thanks.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="sign">${esc(TEXT.thanksSign)}</p></div></div></div>`;
 }
@@ -1110,6 +1110,5 @@ function start(data){
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
-
 </body>
 </html>
