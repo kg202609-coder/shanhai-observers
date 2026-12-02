@@ -743,7 +743,7 @@ function introModal(){
 }
 function cardModal(id){
   const c=BIO[id];
-  openModal(`<div class="zoomwrap"><div style="width:min(320px,80vw)">${bioCard(id,{free:true})}</div><div><b>${c.no}　${esc(c.zh)}</b>　<span class="muted">${esc(c.en)}</span></div><span class="muted" style="font-size:13px">點卡片翻面</span></div>`);
+  openModal(`<div class="zoomwrap"><div style="width:min(320px,80vw)">${bioCard(id,{free:true})}</div><div><b>${esc(c.zh)}</b>　<span class="muted">${esc(c.en)}</span></div><span class="muted" style="font-size:13px">點卡片翻面</span></div>`);
 }
 function zoomModal(t,en){
   const H=HABITATS[t];
