@@ -394,7 +394,7 @@ const TEXT = {
   "收：棲地卡放進棄牌區，換下一位。棲地袋抽完時，把棄牌放回袋中繼續。",
   "全場共 24 次調查（2 人各 12 次、3 人各 8 次、4 人各 6 次），或 16 張生物卡全部被找回時，立即結算。分數最高者獲勝，同分並列。"
  ],
- "rulesNote": "變化二（道具）：先從袋中抽棲地卡。不想用這張時，可以用 1 張工具換掉它：抽到的卡放進棄牌區，觀察筆記從棄牌區挑 1 張；圖鑑從棲地袋抽 3 張選 1 張，其餘放回袋中。每回合最多用 1 張，每張工具只能用一次。",
+ "rulesNote": "道具變化：先從袋中抽棲地卡。不想用這張時，可以用 1 張工具換掉它：抽到的卡放進棄牌區，觀察筆記從棄牌區挑 1 張；圖鑑從棲地袋抽 3 張選 1 張，其餘放回袋中。每回合最多用 1 張，每張工具只能用一次。",
  "thanksTitle": "動物村的感謝信",
  "thanks": [
   "親愛的山海觀察隊：",
@@ -418,8 +418,7 @@ const TOTAL_ACTIONS = 24; // 全場 24 次
 const TOOLS = {note:{zh:'觀察筆記', hint:'撿一張，再配對', img:'cards/v3/tool-note.jpg'}, guide:{zh:'圖鑑', hint:'看三張，挑一張', img:'cards/v3/tool-guide.jpg'}};
 const VARIANTS = {
   basic:{zh:'基本版', desc:'抽棲地卡，從四張公開生物中選一張配對。'},
-  english:{zh:'變化一　英文單字配對', desc:'玩法不變，棲地卡改用英文面。'},
-  tools:{zh:'變化二　觀察筆記與圖鑑', desc:'先抽棲地卡，不想用這張時，可以用工具換一張。'},
+  tools:{zh:'變化　觀察筆記與圖鑑', desc:'先抽棲地卡，不想用這張時，可以用工具換一張。'},
   mystery:{zh:'進階　棲地迷蹤 推理版（4–6 人）', desc:'目擊者偷看一張生物卡，調查員用問題卡提問、推理並投票選棲地，迷蹤者在暗中誤導。'}
 };
 const BIO = Object.fromEntries(CREATURES.map(c=>[c.id,c]));
@@ -708,7 +707,7 @@ function stageHTML(){
   const clue = state.beginner&&state.mode!=='english'?`<div class="cluebox"><b>居民線索</b>${esc(H.clue)}</div>`:'';
   if(t.step==='choose'){
     const peekBtn = state.beginner&&p.peek>0?`<button class="btn ${t.peekMode?'primary':''}" data-act="peek">${t.peekMode?'點一張生物偷看卡背（再按取消）':`請教夥伴（偷看 1 張卡背，剩 ${p.peek} 次）`}</button>`:'';
-    const toolRow=canSwap()&&p.tools.length?`<div class="cluebox"><b>變化二・工具</b>不想用這張棲地卡？可以用 1 張工具換掉它（這回合只能用一張）。<div class="toolrow" style="margin-top:8px">${[...new Set(p.tools)].map(k=>`<div class="toolpick"><button class="toolcard" data-act="${k}" aria-label="使用${TOOLS[k].zh}"><img src="${TOOLS[k].img}" alt="${TOOLS[k].zh}工具卡"></button><span>${k==='note'?'這張放進棄牌區，再從棄牌區挑 1 張':'這張放進棄牌區，再從袋中抽 3 張選 1 張'}</span><button class="btn ghost" data-act="viewtool" data-k="${k}" style="font-size:12px;padding:.1em .7em">放大看</button></div>`).join('')}</div></div>`:'';
+    const toolRow=canSwap()&&p.tools.length?`<div class="cluebox"><b>道具變化</b>不想用這張棲地卡？可以用 1 張工具換掉它（這回合只能用一張）。<div class="toolrow" style="margin-top:8px">${[...new Set(p.tools)].map(k=>`<div class="toolpick"><button class="toolcard" data-act="${k}" aria-label="使用${TOOLS[k].zh}"><img src="${TOOLS[k].img}" alt="${TOOLS[k].zh}工具卡"></button><span>${k==='note'?'這張放進棄牌區，再從棄牌區挑 1 張':'這張放進棄牌區，再從袋中抽 3 張選 1 張'}</span><button class="btn ghost" data-act="viewtool" data-k="${k}" style="font-size:12px;padding:.1em .7em">放大看</button></div>`).join('')}</div></div>`:'';
     const retry=t.wrong?`<div class="result no">「${esc(BIO[t.wrong].zh)}」的卡背是 ${BIO[t.wrong].hab}「${esc(HABITATS[BIO[t.wrong].hab].zh)}」，不是 ${ht}。<b>再選一次！</b>從其他公開生物中再選一張，選對得 1 分。</div>`:'';
     return (state.mode==='english'||t.wrong?'':say)+card+retry+clue+toolRow+(t.peekMode?`<div class="cluebox" style="display:flex;gap:12px;align-items:center"><img src="${esc(ROLES[p.role].pcard)}" alt="請教夥伴卡" style="width:72px;border-radius:6px;box-shadow:var(--shadow)"><div><b>請教夥伴・${esc(ROLES[p.role].name)}</b>點上方任一張公開生物，偷看牠的卡背。</div></div>`:'')+`<div class="actions"><button class="btn primary" data-act="check" ${t.selected?'':'disabled'}>${t.selected?`翻「${esc(BIO[t.selected].zh)}」卡背核對`:'先在上方選一張生物'}</button>
       <button class="btn ghost" data-act="pass">沒有符合的動物</button>${peekBtn}</div>
@@ -1233,7 +1232,7 @@ function getPath(k,root=EDIT_ROOT){ return k.split('.').reduce((o,x)=>o&&o[x],ro
 function setPath(k,v){ const ks=k.split('.'); const last=ks.pop(); const o=ks.reduce((o,x)=>o&&o[x],EDIT_ROOT); if(o) o[last]=v; }
 const EDIT_GROUPS=[
   {name:'首頁與村長的信',f:[['text.heroIntro','首頁介紹'],['text.letterTitle','信的標題'],['text.letter','信的內容（一行是一段）',1],['text.letterSign','署名']]},
-  {name:'規則摘要與玩法',f:[['text.rules','規則摘要（一行是一條）',1],['text.rulesNote','變化二說明'],...Object.keys(VARIANTS).map(k=>['variant.'+k+'.desc',VARIANTS[k].zh+'・說明'])]},
+  {name:'規則摘要與玩法',f:[['text.rules','規則摘要（一行是一條）',1],['text.rulesNote','道具變化說明'],...Object.keys(VARIANTS).map(k=>['variant.'+k+'.desc',VARIANTS[k].zh+'・說明'])]},
   ...'CFMS'.split('').map(t=>({name:t+'　'+HABITATS[t].zh,f:[['hab.'+t+'.env','環境說明'],['hab.'+t+'.clue','居民線索（新手輔助）'],['hab.'+t+'.quote',HABITATS[t].guide+'的台詞'],['hab.'+t+'.enLine','英文句子']]})),
   {name:'觀察員',f:ROLES.flatMap(x=>[['role.'+x.key+'.bio',x.name+'・介紹'],['role.'+x.key+'.line',x.name+'・輪到時說的話']])},
   {name:'結尾：動物村的感謝信',f:[['text.thanksTitle','信的標題'],['text.thanks','信的內容（一行是一段）',1],['text.thanksSign','署名']]}
